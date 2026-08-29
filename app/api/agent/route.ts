@@ -1,10 +1,11 @@
 import { requireOrg } from "@/lib/tenant";
-import { anthropic } from "@ai-sdk/anthropic";
+import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createMCPClient } from "@ai-sdk/mcp";
 import {
   convertToModelMessages,
   stepCountIs,
   streamText,
+  type LanguageModel,
   type UIMessage,
 } from "ai";
 import { sanityInsightsIntegration } from "@sanity/context/ai-sdk";
@@ -12,6 +13,13 @@ import { initialContextFor, orgScopedMcpUrl } from "@/lib/mcp";
 import { buildSystemPrompt } from "@/lib/agent-prompt";
 import { buildActionTools, buildClientTools } from "@/lib/agent-tools";
 import { writeClient } from "@/lib/sanity/client";
+
+const google = createGoogleGenerativeAI({
+  apiKey:
+    process.env.GEMINI_API_KEY ||
+    process.env.GOOGLE_GENERATIVE_AI_API_KEY ||
+    "",
+});
 
 export async function POST(req: Request) {
   let userId: string | null = null;
@@ -37,30 +45,34 @@ export async function POST(req: Request) {
   const { messages, id: chatId }: { messages: UIMessage[]; id?: string } =
     await req.json();
 
-  // The tenant groqFilter lives in this URL — built per request, never hoisted.
-  const mcpClient = await createMCPClient({
-    transport: {
-      type: "http",
-      url: orgScopedMcpUrl(orgId),
-      headers: {
-        Authorization: "Bearer " + process.env.SANITY_API_READ_TOKEN,
-      },
-    },
-  });
-
   // Streams can end via finish, error, or client abort — close on all three.
+  let mcpClient: Awaited<ReturnType<typeof createMCPClient>> | null = null;
   let closed = false;
   const closeMcp = async () => {
-    if (closed) return;
+    if (closed || !mcpClient) return;
     closed = true;
     await mcpClient.close().catch(() => {});
   };
 
   try {
-    const allTools = await mcpClient.tools();
-    // The initial-context tool is redundant — its content is already in the
-    // system prompt via initialContextFor().
-    const { initial_context: _omit, ...mcpTools } = allTools;
+    let mcpTools = {};
+    try {
+      mcpClient = await createMCPClient({
+        transport: {
+          type: "http",
+          url: orgScopedMcpUrl(orgId),
+          headers: {
+            Authorization: "Bearer " + process.env.SANITY_API_READ_TOKEN,
+          },
+        },
+      });
+      const allTools = await mcpClient.tools();
+      const { initial_context: _omit, ...rest } = allTools;
+      mcpTools = rest;
+    } catch (mcpErr) {
+      console.warn("MCP client/tools unavailable, using action tools:", mcpErr);
+    }
+
     const tools = {
       ...mcpTools,
       // Action tools wrap the same server actions the UI calls — the agent
@@ -69,8 +81,11 @@ export async function POST(req: Request) {
       // Client-side tools: executed in the browser via onToolCall.
       ...buildClientTools(),
     };
+
+    const modelName = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+
     const result = streamText({
-      model: anthropic("claude-sonnet-5"),
+      model: google(modelName) as unknown as LanguageModel,
       system: buildSystemPrompt(await initialContextFor(orgId)),
       messages: await convertToModelMessages(messages),
       tools,

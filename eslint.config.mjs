@@ -2,6 +2,10 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
+const reactHooksPlugin = nextVitals.find(
+  (c) => c.plugins?.["react-hooks"],
+)?.plugins?.["react-hooks"];
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -9,6 +13,7 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    ".open-next/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
@@ -18,8 +23,13 @@ const eslintConfig = defineConfig([
     "agent/**",
     "dist/**",
     ".sanity/**",
+    "scratch/**",
+    "node_modules/**",
   ]),
   {
+    plugins: {
+      ...(reactHooksPlugin ? { "react-hooks": reactHooksPlugin } : {}),
+    },
     rules: {
       // Date.now() in Server Component render is per-request, not per-re-render —
       // the purity rule can't see the server/client split. Keep visible as warnings.

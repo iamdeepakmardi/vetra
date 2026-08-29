@@ -2,8 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { writeClient, readClient } from "@/lib/sanity/client";
-import { getAdminSession, setClientSession } from "@/lib/auth/session";
+import { getAdminSession, signSessionToken } from "@/lib/auth/session";
 import { hashPassword } from "@/lib/auth/password";
 import { clearOrgCache, orgDocId } from "@/lib/tenant";
 
@@ -33,11 +34,18 @@ export async function createClientOrganization(
   const adminEmail = String(formData.get("adminEmail") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
   const plan = String(formData.get("plan") ?? "pro");
-  const validMonths = Number(formData.get("validMonths") ?? 1);
+  const validMonths = Number(
+    formData.get("validMonths") || formData.get("durationMonths") || 1,
+  );
 
-  const aiAgent = formData.get("ai_agent") === "on";
-  const unlimitedJobs = formData.get("unlimited_jobs") === "on";
-  const unlimitedCandidates = formData.get("unlimited_candidates") === "on";
+  const aiAgent =
+    formData.get("ai_agent") === "on" || formData.get("flag_ai_agent") === "on";
+  const unlimitedJobs =
+    formData.get("unlimited_jobs") === "on" ||
+    formData.get("flag_unlimited_jobs") === "on";
+  const unlimitedCandidates =
+    formData.get("unlimited_candidates") === "on" ||
+    formData.get("flag_unlimited_candidates") === "on";
   const maxJobs = Number(formData.get("maxJobs") || 10);
   const maxCandidates = Number(formData.get("maxCandidates") || 100);
   const maxSeats = Number(formData.get("maxSeats") || 5);
@@ -136,9 +144,14 @@ export async function updateOrganizationSettings(
   const subscriptionStatus = String(formData.get("subscriptionStatus") ?? "active");
   const validUntilInput = String(formData.get("validUntil") ?? "");
 
-  const aiAgent = formData.get("ai_agent") === "on";
-  const unlimitedJobs = formData.get("unlimited_jobs") === "on";
-  const unlimitedCandidates = formData.get("unlimited_candidates") === "on";
+  const aiAgent =
+    formData.get("ai_agent") === "on" || formData.get("flag_ai_agent") === "on";
+  const unlimitedJobs =
+    formData.get("unlimited_jobs") === "on" ||
+    formData.get("flag_unlimited_jobs") === "on";
+  const unlimitedCandidates =
+    formData.get("unlimited_candidates") === "on" ||
+    formData.get("flag_unlimited_candidates") === "on";
   const maxJobs = Number(formData.get("maxJobs") || 10);
   const maxCandidates = Number(formData.get("maxCandidates") || 100);
   const maxSeats = Number(formData.get("maxSeats") || 5);
@@ -195,19 +208,34 @@ export async function resetClientPassword(
 /**
  * Super Admin Impersonation:
  * Allows the agency admin to switch context into the client workspace to test or assist them.
+ * Passes a signed short-lived transfer token across origins so the client domain can set the session.
  */
 export async function impersonateWorkspace(orgId: string) {
   const admin = await getAdminSession();
-  if (!admin) redirect("/admin/login");
+  if (!admin) redirect("/login");
 
-  await setClientSession({
-    userId: admin.userId,
-    email: admin.email,
-    name: `${admin.name} (Admin Impersonation)`,
-    role: "super_admin",
-    orgId,
-    impersonatedBy: admin.email,
-  });
+  const token = await signSessionToken(
+    {
+      userId: admin.userId,
+      email: admin.email,
+      name: `${admin.name} (Admin Impersonation)`,
+      role: "super_admin",
+      orgId,
+      impersonatedBy: admin.email,
+    },
+    "5m",
+  );
 
-  redirect("/dashboard");
+  const headerList = await headers();
+  const host =
+    headerList.get("x-forwarded-host") ||
+    headerList.get("host") ||
+    "localhost:3000";
+  const proto =
+    headerList.get("x-forwarded-proto") ||
+    (host.includes("localhost") ? "http" : "https");
+  const mainHost = host.replace(/^admin[.-]/, "");
+  const clientOrigin = `${proto}://${mainHost}`;
+
+  redirect(`${clientOrigin}/api/auth/impersonate?token=${token}`);
 }

@@ -44,16 +44,30 @@ export async function initialContextFor(orgId: string): Promise<string> {
   if (cached && Date.now() - cached.at < INITIAL_CONTEXT_TTL_MS) {
     return cached.value;
   }
-  const [path, query] = orgScopedMcpUrl(orgId).split("?");
-  const res = await fetch(`${path}/initial-context?${query}`, {
-    headers: {
-      Authorization: `Bearer ${process.env.SANITY_API_READ_TOKEN}`,
-    },
-  });
-  if (!res.ok) {
-    throw new Error(`initial-context fetch failed: ${res.status}`);
+
+  try {
+    const [path, query] = orgScopedMcpUrl(orgId).split("?");
+    const res = await fetch(`${path}/initial-context?${query}`, {
+      headers: {
+        Authorization: `Bearer ${process.env.SANITY_API_READ_TOKEN}`,
+      },
+    });
+    if (res.ok) {
+      const value = await res.text();
+      initialContextCache.set(orgId, { value, at: Date.now() });
+      return value;
+    }
+  } catch (err) {
+    console.warn("Could not fetch remote initial context from Sanity MCP:", err);
   }
-  const value = await res.text();
-  initialContextCache.set(orgId, { value, at: Date.now() });
-  return value;
+
+  const fallbackContext = `## Available Document Types in this Agency Workspace (${orgId}):
+- company: name, website, industry, notes
+- job: title, company (ref), status, description, seniority, salaryRange
+- candidate: name, email, headline, skills, cvText, source, archived
+- application: job (ref), candidate (ref), stage (applied, screening, interviewing, offer, hired, rejected), appliedAt, stageUpdatedAt, offerAmount, offerNote
+- interview: application (ref), roundName, scheduledAt, interviewer, feedbackText, outcome (pending, pass, fail)`;
+
+  initialContextCache.set(orgId, { value: fallbackContext, at: Date.now() });
+  return fallbackContext;
 }

@@ -16,7 +16,7 @@
     "deploy": "opennextjs-cloudflare build && wrangler deploy"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^3.0.113",
+    "@ai-sdk/google": "^3.0.118",
     "@ai-sdk/mcp": "^1.0.74",
     "@ai-sdk/react": "^3.0.269",
     "@base-ui/react": "^1.7.0",

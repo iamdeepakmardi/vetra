@@ -60,22 +60,80 @@ export async function sourceCandidates(
     .join(". ")
     .slice(0, 1200);
 
-  const scored = await readClient.fetch<
-    (Omit<SourcedCandidate, "pct"> & { _score: number })[]
-  >(SCORED_QUERY, { orgId, jobId, queryText });
+  let matches: SourcedCandidate[] = [];
 
-  if (scored.length === 0) return { matches: [] };
+  try {
+    const scored = await readClient.fetch<
+      (Omit<SourcedCandidate, "pct"> & { _score: number })[]
+    >(SCORED_QUERY, { orgId, jobId, queryText });
 
-  const max = scored[0]._score;
-  const min = scored[scored.length - 1]._score;
-  const spread = max - min;
+    if (scored.length > 0) {
+      const max = scored[0]._score;
+      const min = scored[scored.length - 1]._score;
+      const spread = max - min;
 
-  const matches = scored.slice(0, 8).map(({ _score, ...candidate }) => ({
-    ...candidate,
-    pct:
-      spread > 0
-        ? Math.round(35 + 60 * ((_score - min) / spread))
-        : 75,
+      matches = scored.slice(0, 8).map(({ _score, ...candidate }) => ({
+        ...candidate,
+        pct:
+          spread > 0
+            ? Math.round(35 + 60 * ((_score - min) / spread))
+            : 75,
+      }));
+      return { matches };
+    }
+  } catch (err) {
+    console.warn("Semantic embeddings scoring unavailable, using keyword fallback:", err);
+  }
+
+  // Graceful fallback: text/keyword and skill-based matching
+  const FALLBACK_QUERY = `*[
+    _type == "candidate" &&
+    orgId == $orgId &&
+    archived != true &&
+    count(*[_type == "application" && orgId == $orgId && job._ref == $jobId && candidate._ref == ^._id]) == 0
+  ] | order(createdAt desc) [0...30] {
+    _id, name, headline, avatarUrl, skills, cvText
+  }`;
+
+  const candidates = await readClient.fetch<
+    (Omit<SourcedCandidate, "pct"> & { cvText?: string | null })[]
+  >(FALLBACK_QUERY, { orgId, jobId });
+
+  if (candidates.length === 0) return { matches: [] };
+
+  const keywords = queryText
+    .toLowerCase()
+    .split(/[^a-z0-9+#]+/)
+    .filter((w) => w.length > 2);
+
+  const scoredFallback = candidates.map((cand) => {
+    let score = 0;
+    const textToMatch = `${cand.name} ${cand.headline || ""} ${(cand.skills || []).join(" ")} ${cand.cvText || ""}`.toLowerCase();
+    for (const kw of keywords) {
+      if (textToMatch.includes(kw)) score += 1;
+    }
+    return {
+      _id: cand._id,
+      name: cand.name,
+      headline: cand.headline,
+      avatarUrl: cand.avatarUrl,
+      skills: cand.skills,
+      score,
+    };
+  });
+
+  scoredFallback.sort((a, b) => b.score - a.score);
+
+  const top = scoredFallback.slice(0, 8);
+  const maxScore = Math.max(1, top[0]?.score || 1);
+
+  matches = top.map((c, i) => ({
+    _id: c._id,
+    name: c.name,
+    headline: c.headline,
+    avatarUrl: c.avatarUrl,
+    skills: c.skills,
+    pct: Math.min(96, Math.max(55, Math.round(60 + (c.score / maxScore) * 35 - i * 2))),
   }));
 
   return { matches };

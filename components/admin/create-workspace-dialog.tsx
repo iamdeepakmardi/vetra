@@ -166,7 +166,7 @@ export function CreateWorkspaceDialog() {
               <div className="space-y-1">
                 <Label className="text-xs font-medium">Subscription Duration</Label>
                 <select
-                  name="durationMonths"
+                  name="validMonths"
                   defaultValue="12"
                   className="w-full h-8 px-2.5 rounded-md border bg-card text-foreground text-xs"
                 >
@@ -247,7 +247,7 @@ export function CreateWorkspaceDialog() {
                 <label className="flex items-center gap-2 p-2 rounded-lg border bg-muted/30 cursor-pointer hover:bg-muted/50">
                   <input
                     type="checkbox"
-                    name="flag_ai_agent"
+                    name="ai_agent"
                     defaultChecked
                     className="rounded border-input text-foreground"
                   />
@@ -256,7 +256,7 @@ export function CreateWorkspaceDialog() {
                 <label className="flex items-center gap-2 p-2 rounded-lg border bg-muted/30 cursor-pointer hover:bg-muted/50">
                   <input
                     type="checkbox"
-                    name="flag_unlimited_jobs"
+                    name="unlimited_jobs"
                     defaultChecked
                     className="rounded border-input text-foreground"
                   />
@@ -265,7 +265,7 @@ export function CreateWorkspaceDialog() {
                 <label className="flex items-center gap-2 p-2 rounded-lg border bg-muted/30 cursor-pointer hover:bg-muted/50">
                   <input
                     type="checkbox"
-                    name="flag_unlimited_candidates"
+                    name="unlimited_candidates"
                     defaultChecked
                     className="rounded border-input text-foreground"
                   />

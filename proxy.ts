@@ -37,6 +37,12 @@ export default async function proxy(req: NextRequest) {
   // Zero /admin in browser address bar!
   // ===================================================
   if (isAdminSubdomain) {
+    // If anyone visits client workspace /dashboard on admin subdomain, redirect to client origin
+    if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) {
+      const clientOrigin = getClientOrigin(req);
+      return NextResponse.redirect(new URL(pathname, clientOrigin));
+    }
+
     // If anyone visits /admin or /admin/* on the admin subdomain, strip the /admin prefix immediately
     if (pathname === "/admin") {
       return NextResponse.redirect(new URL("/organizations", adminOrigin));
@@ -55,7 +61,7 @@ export default async function proxy(req: NextRequest) {
     // Public admin routes
     const isPublicAdmin =
       pathname === "/login" ||
-      pathname.startsWith("/api/auth/admin") ||
+      pathname.startsWith("/api/auth") ||
       pathname.startsWith("/_next") ||
       pathname.includes(".");
 

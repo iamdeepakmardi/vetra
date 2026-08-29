@@ -19,8 +19,8 @@ const QUERIES = [
 
 const PLANS = [
   {
-    name: "Free",
-    price: "$0",
+    name: "Starter Desk",
+    price: "Free",
     blurb: "Run one live search",
     features: [
       "1 open job",
@@ -30,12 +30,12 @@ const PLANS = [
     ],
   },
   {
-    name: "Pro",
-    price: "$39",
-    blurb: "The full desk, with the AI",
+    name: "Pro Desk",
+    price: "₹4,999",
+    blurb: "The full desk, with Google Gemini",
     features: [
       "Unlimited jobs & candidates",
-      "AI Talent Agent",
+      "AI Talent Agent (Gemini)",
       "One-button candidate sourcing",
       "Semantic search over CVs & debriefs",
       "5 recruiter seats",
@@ -43,10 +43,15 @@ const PLANS = [
     highlight: true,
   },
   {
-    name: "Scale",
-    price: "$99",
-    blurb: "For bigger agencies",
-    features: ["Everything in Pro", "20 recruiter seats", "Priority support"],
+    name: "Scale Agency",
+    price: "₹9,999",
+    blurb: "For growing agency teams",
+    features: [
+      "Everything in Pro",
+      "20 recruiter seats",
+      "Direct UPI & Netbanking billing",
+      "Dedicated onboarding",
+    ],
   },
 ] as const;
 
@@ -229,9 +234,9 @@ export default async function LandingPage() {
                   <Button
                     className="bg-[#EE5A0E] text-white hover:bg-[#D14E0A]"
                     nativeButton={false}
-                    render={<Link href="/sign-up" />}
+                    render={<Link href="/sign-in" />}
                   >
-                    Start free
+                    Get Started
                   </Button>
                 </>
               )}
@@ -705,7 +710,7 @@ export default async function LandingPage() {
               nativeButton={false}
               render={<Link href={cta} />}
             >
-              Start free
+              Get Started
             </Button>
           </Reveal>
         </div>
@@ -715,7 +720,7 @@ export default async function LandingPage() {
               Vetra<span className="text-[#FF8A47]">.</span>
             </span>
             <span className="font-mono text-xs">
-              Next.js · Clerk · Sanity Context
+              Next.js · Google Gemini · Sanity Context
             </span>
           </div>
         </footer>

@@ -238,7 +238,7 @@ export default async function AdminOrgDetailPage({
             <label className="flex items-start gap-3 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 cursor-pointer">
               <input
                 type="checkbox"
-                name="flag_ai_agent"
+                name="ai_agent"
                 defaultChecked={org.featureFlags?.ai_agent !== false}
                 className="mt-0.5 rounded border-input"
               />
@@ -253,7 +253,7 @@ export default async function AdminOrgDetailPage({
             <label className="flex items-start gap-3 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 cursor-pointer">
               <input
                 type="checkbox"
-                name="flag_unlimited_jobs"
+                name="unlimited_jobs"
                 defaultChecked={org.featureFlags?.unlimited_jobs !== false}
                 className="mt-0.5 rounded border-input"
               />
@@ -268,7 +268,7 @@ export default async function AdminOrgDetailPage({
             <label className="flex items-start gap-3 p-3 rounded-lg border bg-muted/20 hover:bg-muted/40 cursor-pointer">
               <input
                 type="checkbox"
-                name="flag_unlimited_candidates"
+                name="unlimited_candidates"
                 defaultChecked={org.featureFlags?.unlimited_candidates !== false}
                 className="mt-0.5 rounded border-input"
               />
