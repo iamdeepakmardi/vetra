@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { OrganizationSwitcher, UserButton } from "@clerk/nextjs";
-import { currentUser } from "@clerk/nextjs/server";
 import { requireOrg } from "@/lib/tenant";
+import { getSession } from "@/lib/auth/session";
 import { readClient } from "@/lib/sanity/client";
 import { CommandMenu, type CommandEntities } from "@/components/command-menu";
 import { AskVetraModal } from "@/components/agent/ask-vetra-modal";
 import { AppSidebar, type NeedsAWordClient } from "@/components/app-sidebar";
 import { AgentDock } from "@/components/agent/AgentDock";
+import { WorkspaceBadge } from "@/components/auth/workspace-badge";
+import { UserNav } from "@/components/auth/user-nav";
 import {
   SidebarInset,
   SidebarProvider,
@@ -41,12 +42,15 @@ type RailData = {
 
 export default async function DashboardLayout({
   children,
-}: LayoutProps<"/dashboard">) {
-  const { orgId } = await requireOrg();
-  const [entities, rail, user] = await Promise.all([
+}: {
+  children: React.ReactNode;
+}) {
+  const { orgId, org } = await requireOrg();
+  const session = await getSession();
+
+  const [entities, rail] = await Promise.all([
     readClient.fetch<CommandEntities>(COMMAND_ENTITIES_QUERY, { orgId }),
     readClient.fetch<RailData>(RAIL_DATA_QUERY, { orgId }),
-    currentUser(),
   ]);
 
   // "Needs a word": clients whose most recent pipeline movement is going quiet.
@@ -70,6 +74,8 @@ export default async function DashboardLayout({
     .sort((a, b) => b.days - a.days)
     .slice(0, 3);
 
+  const orgName = org?.name || "Agency Workspace";
+
   return (
     <SidebarProvider>
       <AppSidebar
@@ -81,21 +87,30 @@ export default async function DashboardLayout({
         }}
         needsAWord={needsAWord}
         orgSwitcher={
-          <OrganizationSwitcher
-            hidePersonal
-            afterSelectOrganizationUrl="/dashboard"
+          <WorkspaceBadge
+            orgName={orgName}
+            plan={org?.plan}
+            isSuperAdmin={session?.role === "super_admin"}
           />
         }
-        // Keys required: these render as array siblings inside AppSidebar, and
-        // RSC-serialized elements skip the static-children key exemption.
         search={<CommandMenu key="search" entities={entities} />}
         ask={<AskVetraModal key="ask" />}
-        userButton={<UserButton key="user-button" />}
-        userName={user?.fullName ?? user?.username ?? null}
+        userButton={
+          <UserNav
+            key="user-nav"
+            user={{
+              name: session?.name || "Recruiter",
+              email: session?.email || "",
+              role: session?.role || "client_admin",
+            }}
+            impersonatedBy={session?.impersonatedBy}
+          />
+        }
+        userName={session?.name || null}
       />
 
       <SidebarInset>
-        {/* Mobile: compact bar with the sheet trigger (rail is md+) */}
+        {/* Mobile: compact bar with the sheet trigger */}
         <div className="flex items-center gap-2 border-b px-3 py-2 md:hidden">
           <SidebarTrigger />
           <Link
@@ -112,7 +127,7 @@ export default async function DashboardLayout({
         </main>
       </SidebarInset>
 
-      {/* Floating AI dock — the one violet fixture */}
+      {/* Floating AI dock */}
       <AgentDock />
     </SidebarProvider>
   );

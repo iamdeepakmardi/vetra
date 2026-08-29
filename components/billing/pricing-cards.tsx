@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Show } from "@clerk/nextjs";
-import { CheckoutButton } from "@clerk/nextjs/experimental";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { BillingPlan } from "@/lib/billing";
@@ -129,27 +128,16 @@ export function PricingCards({
                   <Button size="sm" className="w-full" variant="outline" disabled>
                     Current plan
                   </Button>
-                ) : isFree ? (
-                  <p className="text-muted-foreground text-center text-xs">
-                    Downgrades happen from your plan settings once subscribed.
-                  </p>
                 ) : (
-                  <Show when="signed-in">
-                    <CheckoutButton
-                      planId={plan.id}
-                      planPeriod={period}
-                      for="organization"
-                      newSubscriptionRedirectUrl="/dashboard/billing"
+                  <Link href="/dashboard/billing">
+                    <Button
+                      size="sm"
+                      className="w-full"
+                      variant={isPopular ? "default" : "outline"}
                     >
-                      <Button
-                        size="sm"
-                        className="w-full"
-                        variant={isPopular ? "default" : "outline"}
-                      >
-                        Upgrade to {plan.name}
-                      </Button>
-                    </CheckoutButton>
-                  </Show>
+                      Select {plan.name}
+                    </Button>
+                  </Link>
                 )}
               </div>
             </div>

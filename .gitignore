@@ -43,3 +43,5 @@ next-env.d.ts
 
 # Claude Code (worktrees are separate checkouts; local settings stay local)
 .claude/
+.open-next
+.wrangler

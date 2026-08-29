@@ -1,18 +1,131 @@
-import { clerkMiddleware } from "@clerk/nextjs/server";
+import { NextResponse, type NextRequest } from "next/server";
+import { ADMIN_SESSION_COOKIE_NAME, SESSION_COOKIE_NAME } from "@/lib/auth/session";
 
-/**
- * Resource-based auth (createRouteMatcher is deprecated): the middleware only
- * attaches Clerk's auth context. Every protected resource checks for itself —
- * dashboard pages/layout via requireOrg() (lib/tenant.ts), /onboarding inline,
- * /api/agent returns 401/403, and all Server Actions go through requireOrg +
- * assertOwned. Public by design: /, /sign-in, /sign-up, /api/webhooks (svix
- * verification), and /studio (Sanity's own login + project membership).
- */
-export default clerkMiddleware();
+function getAdminOrigin(req: NextRequest): string {
+  const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || "localhost:3000";
+  const proto =
+    req.headers.get("x-forwarded-proto") || (host.includes("localhost") ? "http" : "https");
+  if (host.startsWith("admin.") || host.startsWith("admin-")) {
+    return `${proto}://${host}`;
+  }
+  return `${proto}://admin.${host}`;
+}
+
+function getClientOrigin(req: NextRequest): string {
+  const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || "localhost:3000";
+  const proto =
+    req.headers.get("x-forwarded-proto") || (host.includes("localhost") ? "http" : "https");
+  const mainHost = host.replace(/^admin[.-]/, "");
+  return `${proto}://${mainHost}`;
+}
+
+export default async function proxy(req: NextRequest) {
+  const url = req.nextUrl.clone();
+  const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || "";
+  const { pathname } = url;
+
+  // Subdomain detection: supports admin.localhost:3000, admin.yourdomain.com, or admin-*.workers.dev
+  const isAdminSubdomain = host.startsWith("admin.") || host.startsWith("admin-");
+
+  const adminToken = req.cookies.get(ADMIN_SESSION_COOKIE_NAME)?.value;
+  const clientToken = req.cookies.get(SESSION_COOKIE_NAME)?.value;
+  const adminOrigin = getAdminOrigin(req);
+
+  // ===================================================
+  // 1. ADMIN SUBDOMAIN (e.g. admin.yourdomain.com / admin.localhost:3000)
+  // Clean URLs ONLY: /login, /organizations, /payments
+  // Zero /admin in browser address bar!
+  // ===================================================
+  if (isAdminSubdomain) {
+    // If anyone visits /admin or /admin/* on the admin subdomain, strip the /admin prefix immediately
+    if (pathname === "/admin") {
+      return NextResponse.redirect(new URL("/organizations", adminOrigin));
+    }
+    if (pathname.startsWith("/admin/")) {
+      const cleanPath = pathname.replace(/^\/admin/, "") || "/organizations";
+      return NextResponse.redirect(new URL(cleanPath, adminOrigin));
+    }
+
+    // Root path / -> redirect to /organizations (or /login)
+    if (pathname === "/") {
+      const target = adminToken ? "/organizations" : "/login";
+      return NextResponse.redirect(new URL(target, adminOrigin));
+    }
+
+    // Public admin routes
+    const isPublicAdmin =
+      pathname === "/login" ||
+      pathname.startsWith("/api/auth/admin") ||
+      pathname.startsWith("/_next") ||
+      pathname.includes(".");
+
+    // If not authenticated and trying to access protected admin page -> redirect to /login
+    if (!adminToken && !isPublicAdmin) {
+      return NextResponse.redirect(new URL("/login", adminOrigin));
+    }
+
+    // If already authenticated and visits /login -> redirect to /organizations
+    if (adminToken && pathname === "/login") {
+      return NextResponse.redirect(new URL("/organizations", adminOrigin));
+    }
+
+    // Internally rewrite clean paths to /admin/* App Router handlers
+    url.pathname = `/admin${pathname}`;
+    return NextResponse.rewrite(url);
+  }
+
+  // ===================================================
+  // 2. MAIN DOMAIN (e.g. yourdomain.com / localhost:3000)
+  // Super Admin routes DO NOT exist on the main domain:
+  // Redirect directly to the Admin Subdomain!
+  // ===================================================
+  if (
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/") ||
+    pathname === "/organizations" ||
+    pathname.startsWith("/organizations/") ||
+    pathname === "/payments" ||
+    pathname.startsWith("/payments/") ||
+    pathname === "/login"
+  ) {
+    const targetPath =
+      pathname === "/login" || pathname === "/admin" || pathname === "/admin/login"
+        ? "/login"
+        : pathname.replace(/^\/admin/, "");
+    return NextResponse.redirect(new URL(targetPath, adminOrigin));
+  }
+
+  // Public client routes
+  const isPublicRoute =
+    pathname === "/" ||
+    pathname.startsWith("/sign-in") ||
+    pathname.startsWith("/studio") ||
+    pathname.startsWith("/api/auth") ||
+    pathname.startsWith("/api/webhooks");
+
+  // Protect client workspace
+  if (!clientToken && !isPublicRoute) {
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    const clientOrigin = getClientOrigin(req);
+    const signInUrl = new URL("/sign-in", clientOrigin);
+    signInUrl.searchParams.set("redirect", pathname);
+    return NextResponse.redirect(signInUrl);
+  }
+
+  // If already logged in as client and visits /sign-in, redirect to /dashboard
+  if (clientToken && pathname.startsWith("/sign-in")) {
+    const clientOrigin = getClientOrigin(req);
+    return NextResponse.redirect(new URL("/dashboard", clientOrigin));
+  }
+
+  return NextResponse.next();
+}
 
 export const config = {
   matcher: [
-    // Skip Next.js internals and static assets
+    // Skip static assets
     "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
     "/(api|trpc)(.*)",
   ],

@@ -16,16 +16,15 @@ const DESK_TYPES = [
 ] as const;
 
 /**
- * Vetra's branded Studio structure: browse by agency (organization), a flat
- * "everything" section, and the AI section (agent context + conversations
- * captured by Insights).
+ * Vetra's Studio structure: browse by agency, direct access to users & payments,
+ * flat "everything" section, and AI Insights.
  */
 export const structure: StructureResolver = (S) =>
   S.list()
-    .title("Vetra")
+    .title("Vetra Administration")
     .items([
       S.listItem()
-        .title("Agencies")
+        .title("Agency Workspaces")
         .icon(icons.users)
         .child(
           S.documentTypeList("organization")
@@ -33,7 +32,7 @@ export const structure: StructureResolver = (S) =>
             .apiVersion(API_VERSION)
             .child((orgDocId) =>
               S.list()
-                .title("Agency desk")
+                .title("Agency Desk")
                 .items(
                   DESK_TYPES.map(({ type, title }) =>
                     S.listItem()
@@ -44,7 +43,7 @@ export const structure: StructureResolver = (S) =>
                           .schemaType(type)
                           .apiVersion(API_VERSION)
                           .filter(
-                            `_type == $type && organization._ref == $orgDocId`,
+                            `_type == $type && (organization._ref == $orgDocId || orgId == $orgDocId)`,
                           )
                           .params({ type, orgDocId }),
                       ),
@@ -52,6 +51,14 @@ export const structure: StructureResolver = (S) =>
                 ),
             ),
         ),
+      S.listItem()
+        .title("User Accounts")
+        .icon(icons.user)
+        .child(S.documentTypeList("user").title("All Users")),
+      S.listItem()
+        .title("Payment Records & UPI")
+        .icon(icons.bill)
+        .child(S.documentTypeList("paymentRecord").title("Payment Records")),
       S.divider(),
       ...DESK_TYPES.map(({ type, title }) =>
         S.documentTypeListItem(type).title(`All ${title.toLowerCase()}`),

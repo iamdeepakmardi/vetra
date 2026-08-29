@@ -5,52 +5,60 @@ export type BillingPlan = {
   slug: string;
   name: string;
   description: string | null;
-  /** Monthly price in cents when billed monthly. */
   monthlyCents: number;
-  /** Effective monthly price in cents when billed annually. */
   annualMonthlyCents: number;
   currencySymbol: string;
   features: { slug: string; name: string }[];
 };
 
-type RawPlan = {
-  id: string;
-  slug: string;
-  name: string;
-  description?: string | null;
-  fee?: { amount?: number; currency_symbol?: string };
-  annual_monthly_fee?: { amount?: number };
-  for_payer_type?: string;
-  publicly_visible?: boolean;
-  features?: { slug?: string; name?: string }[];
-};
+export const AGENCY_PLANS: BillingPlan[] = [
+  {
+    id: "plan_starter",
+    slug: "starter",
+    name: "Starter Desk",
+    description: "For boutique recruiters starting out.",
+    monthlyCents: 0,
+    annualMonthlyCents: 0,
+    currencySymbol: "₹",
+    features: [
+      { slug: "jobs", name: "1 open job" },
+      { slug: "candidates", name: "Up to 25 candidates" },
+      { slug: "pipeline", name: "Pipeline Kanban board" },
+    ],
+  },
+  {
+    id: "plan_pro",
+    slug: "pro",
+    name: "Pro Desk (Full CRM + AI)",
+    description: "The complete recruitment desk powered by AI Talent Agent.",
+    monthlyCents: 499900,
+    annualMonthlyCents: 399900,
+    currencySymbol: "₹",
+    features: [
+      { slug: "unlimited_jobs", name: "Unlimited open jobs" },
+      { slug: "unlimited_candidates", name: "Unlimited talent candidates" },
+      { slug: "ai_agent", name: "AI Talent Agent (Vetra MCP)" },
+      { slug: "sourcing", name: "Semantic CV search & sourcing" },
+      { slug: "seats", name: "5 recruiter seats" },
+    ],
+  },
+  {
+    id: "plan_scale",
+    slug: "scale",
+    name: "Scale Agency",
+    description: "For high-volume recruitment agencies with bigger teams.",
+    monthlyCents: 999900,
+    annualMonthlyCents: 799900,
+    currencySymbol: "₹",
+    features: [
+      { slug: "everything_pro", name: "Everything in Pro Desk" },
+      { slug: "unlimited_seats", name: "20 recruiter seats" },
+      { slug: "priority_storage", name: "5 GB dedicated storage" },
+      { slug: "priority_support", name: "Priority agency support" },
+    ],
+  },
+];
 
-/**
- * Live org plans from the Clerk Backend API — ids and prices are never
- * hardcoded, so the pricing page stays true to the Dashboard configuration.
- */
 export async function fetchOrgPlans(): Promise<BillingPlan[]> {
-  const res = await fetch("https://api.clerk.com/v1/billing/plans", {
-    headers: { Authorization: `Bearer ${process.env.CLERK_SECRET_KEY}` },
-    next: { revalidate: 300 },
-  });
-  if (!res.ok) throw new Error(`Billing plans fetch failed: ${res.status}`);
-  const json = await res.json();
-  const raw: RawPlan[] = Array.isArray(json) ? json : (json.data ?? []);
-
-  return raw
-    .filter((p) => p.for_payer_type === "org" && p.publicly_visible !== false)
-    .map((p) => ({
-      id: p.id,
-      slug: p.slug,
-      name: p.name,
-      description: p.description ?? null,
-      monthlyCents: p.fee?.amount ?? 0,
-      annualMonthlyCents: p.annual_monthly_fee?.amount ?? p.fee?.amount ?? 0,
-      currencySymbol: p.fee?.currency_symbol ?? "$",
-      features: (p.features ?? []).flatMap((f) =>
-        f.slug && f.name ? [{ slug: f.slug, name: f.name }] : [],
-      ),
-    }))
-    .sort((a, b) => a.monthlyCents - b.monthlyCents);
+  return AGENCY_PLANS;
 }

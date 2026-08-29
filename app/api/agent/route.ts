@@ -1,4 +1,4 @@
-import { auth } from "@clerk/nextjs/server";
+import { requireOrg } from "@/lib/tenant";
 import { anthropic } from "@ai-sdk/anthropic";
 import { createMCPClient } from "@ai-sdk/mcp";
 import {
@@ -14,11 +14,20 @@ import { buildActionTools, buildClientTools } from "@/lib/agent-tools";
 import { writeClient } from "@/lib/sanity/client";
 
 export async function POST(req: Request) {
-  const { userId, orgId, has } = await auth();
-  if (!userId) {
+  let userId: string | null = null;
+  let orgId: string | null = null;
+  let has: ((p: { feature?: string; plan?: string }) => boolean) = () => false;
+
+  try {
+    const orgData = await requireOrg();
+    userId = orgData.userId;
+    orgId = orgData.orgId;
+    has = orgData.has;
+  } catch {
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
-  if (!orgId) {
+
+  if (!userId || !orgId) {
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
   if (!has({ feature: "ai_agent" })) {

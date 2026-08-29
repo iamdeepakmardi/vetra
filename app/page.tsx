@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { auth } from "@clerk/nextjs/server";
+import { getSession } from "@/lib/auth/session";
 import { Button } from "@/components/ui/button";
 import { HeroDemo } from "@/components/landing/hero-demo";
 import { Reveal } from "@/components/landing/reveal";
@@ -135,7 +135,9 @@ function SourcingVisual() {
             <span
               className={cn(
                 "shrink-0 rounded-md px-2 py-1 text-[11px] font-semibold",
-                i === 0 ? "bg-[#EE5A0E] text-white" : "text-muted-foreground border",
+                i === 0
+                  ? "bg-[#EE5A0E] text-white"
+                  : "text-muted-foreground border",
               )}
             >
               Add
@@ -150,17 +152,26 @@ function SourcingVisual() {
 /* ── Page ── */
 
 export default async function LandingPage() {
-  const { userId } = await auth();
-  const cta = userId ? "/dashboard" : "/sign-up";
+  const session = await getSession();
+  const cta = session?.userId ? "/dashboard" : "/sign-in";
 
   return (
     <main className="flex-1">
       {/* ══ SUNRISE WORLD ══ */}
       <div className="grain relative overflow-hidden bg-[#FFFBF4] text-[#231205]">
         {/* warm washes */}
-        <div aria-hidden className="animate-drift-slow pointer-events-none absolute -left-40 top-1/3 h-[38rem] w-[38rem] rounded-full bg-[radial-gradient(closest-side,rgba(255,166,77,0.42),transparent_70%)] blur-2xl" />
-        <div aria-hidden className="animate-drift pointer-events-none absolute -right-48 top-1/2 h-[42rem] w-[42rem] rounded-full bg-[radial-gradient(closest-side,rgba(238,90,14,0.30),transparent_70%)] blur-2xl" />
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-96 bg-[linear-gradient(to_top,rgba(255,196,128,0.5),transparent)]" />
+        <div
+          aria-hidden
+          className="animate-drift-slow pointer-events-none absolute -left-40 top-1/3 h-[38rem] w-[38rem] rounded-full bg-[radial-gradient(closest-side,rgba(255,166,77,0.42),transparent_70%)] blur-2xl"
+        />
+        <div
+          aria-hidden
+          className="animate-drift pointer-events-none absolute -right-48 top-1/2 h-[42rem] w-[42rem] rounded-full bg-[radial-gradient(closest-side,rgba(238,90,14,0.30),transparent_70%)] blur-2xl"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-96 bg-[linear-gradient(to_top,rgba(255,196,128,0.5),transparent)]"
+        />
 
         {/* hand-drawn sun arcs */}
         <svg
@@ -168,14 +179,26 @@ export default async function LandingPage() {
           viewBox="0 0 400 400"
           className="pointer-events-none absolute -left-24 top-24 hidden w-72 -rotate-12 lg:block"
         >
-          <path d="M40 300 C 60 140, 200 60, 360 80" fill="none" stroke="#FFCE3B" strokeWidth="14" strokeLinecap="round" />
+          <path
+            d="M40 300 C 60 140, 200 60, 360 80"
+            fill="none"
+            stroke="#FFCE3B"
+            strokeWidth="14"
+            strokeLinecap="round"
+          />
         </svg>
         <svg
           aria-hidden
           viewBox="0 0 400 400"
           className="pointer-events-none absolute -right-20 top-1/2 hidden w-64 rotate-[160deg] lg:block"
         >
-          <path d="M40 300 C 60 140, 200 60, 360 80" fill="none" stroke="#FFCE3B" strokeWidth="14" strokeLinecap="round" />
+          <path
+            d="M40 300 C 60 140, 200 60, 360 80"
+            fill="none"
+            stroke="#FFCE3B"
+            strokeWidth="14"
+            strokeLinecap="round"
+          />
         </svg>
 
         {/* nav */}
@@ -185,7 +208,7 @@ export default async function LandingPage() {
               Vetra<span className="text-[#EE5A0E]">.</span>
             </span>
             <div className="flex items-center gap-2">
-              {userId ? (
+              {session?.userId ? (
                 <Button
                   className="bg-[#EE5A0E] text-white hover:bg-[#D14E0A]"
                   nativeButton={false}
@@ -279,7 +302,10 @@ export default async function LandingPage() {
             {/* review chip */}
             <div className="absolute -left-44 top-8 hidden -rotate-3 xl:block">
               <div className="animate-float rounded-xl bg-white p-3.5 text-left shadow-xl shadow-[#EE5A0E]/10 ring-1 ring-[#231205]/5">
-                <p aria-hidden className="text-sm tracking-[0.2em] text-[#EE5A0E]">
+                <p
+                  aria-hidden
+                  className="text-sm tracking-[0.2em] text-[#EE5A0E]"
+                >
                   ★★★★★
                 </p>
                 <p className="mt-1 text-xs font-semibold text-[#231205]/80">
@@ -348,23 +374,38 @@ export default async function LandingPage() {
                 A pipeline that flags drift
               </h2>
               <p className="text-muted-foreground mt-3 max-w-md leading-relaxed">
-                Every application moves across one board. Sit still too long
-                and it&apos;s flagged — before your client asks why the search
-                went quiet.
+                Every application moves across one board. Sit still too long and
+                it&apos;s flagged — before your client asks why the search went
+                quiet.
               </p>
               <ul className="text-muted-foreground mt-5 space-y-2 text-sm">
-                <li className="flex gap-2.5"><span className="bg-foreground/40 mt-2 size-1 shrink-0 rounded-full" />Six stages, applied to hired — drag between them</li>
-                <li className="flex gap-2.5"><span className="bg-foreground/40 mt-2 size-1 shrink-0 rounded-full" />Automatic stale flags after 14 quiet days</li>
-                <li className="flex gap-2.5"><span className="bg-foreground/40 mt-2 size-1 shrink-0 rounded-full" />Every client, role and candidate cross-linked</li>
+                <li className="flex gap-2.5">
+                  <span className="bg-foreground/40 mt-2 size-1 shrink-0 rounded-full" />
+                  Six stages, applied to hired — drag between them
+                </li>
+                <li className="flex gap-2.5">
+                  <span className="bg-foreground/40 mt-2 size-1 shrink-0 rounded-full" />
+                  Automatic stale flags after 14 quiet days
+                </li>
+                <li className="flex gap-2.5">
+                  <span className="bg-foreground/40 mt-2 size-1 shrink-0 rounded-full" />
+                  Every client, role and candidate cross-linked
+                </li>
               </ul>
             </Reveal>
-            <Reveal delay={140}><PipelineFlow /></Reveal>
+            <Reveal delay={140}>
+              <PipelineFlow />
+            </Reveal>
           </div>
 
           <div className="grid items-center gap-10 lg:grid-cols-2">
-            <Reveal delay={140} className="lg:order-first"><AskVisual /></Reveal>
+            <Reveal delay={140} className="lg:order-first">
+              <AskVisual />
+            </Reveal>
             <Reveal>
-              <span className="inline-block rounded-md bg-[#FFF1E6] px-2 py-0.5 text-xs font-semibold text-[#D14E0A]">AI · Pro</span>
+              <span className="inline-block rounded-md bg-[#FFF1E6] px-2 py-0.5 text-xs font-semibold text-[#D14E0A]">
+                AI · Pro
+              </span>
               <h2 className="font-display mt-4 text-3xl font-semibold tracking-[-0.02em]">
                 Ask your database like a colleague
               </h2>
@@ -374,31 +415,53 @@ export default async function LandingPage() {
                 evidence beside them.
               </p>
               <ul className="text-muted-foreground mt-5 space-y-2 text-sm">
-                <li className="flex gap-2.5"><span className="mt-2 size-1 shrink-0 rounded-full bg-[#EE5A0E]" />Plain-English questions over CVs and debriefs</li>
-                <li className="flex gap-2.5"><span className="mt-2 size-1 shrink-0 rounded-full bg-[#EE5A0E]" />Acts on instruction: move stages, log interviews</li>
-                <li className="flex gap-2.5"><span className="mt-2 size-1 shrink-0 rounded-full bg-[#EE5A0E]" />Never scores or rejects — humans decide</li>
+                <li className="flex gap-2.5">
+                  <span className="mt-2 size-1 shrink-0 rounded-full bg-[#EE5A0E]" />
+                  Plain-English questions over CVs and debriefs
+                </li>
+                <li className="flex gap-2.5">
+                  <span className="mt-2 size-1 shrink-0 rounded-full bg-[#EE5A0E]" />
+                  Acts on instruction: move stages, log interviews
+                </li>
+                <li className="flex gap-2.5">
+                  <span className="mt-2 size-1 shrink-0 rounded-full bg-[#EE5A0E]" />
+                  Never scores or rejects — humans decide
+                </li>
               </ul>
             </Reveal>
           </div>
 
           <div className="grid items-center gap-10 lg:grid-cols-2">
             <Reveal>
-              <span className="inline-block rounded-md bg-[#FFF1E6] px-2 py-0.5 text-xs font-semibold text-[#D14E0A]">AI · Pro</span>
+              <span className="inline-block rounded-md bg-[#FFF1E6] px-2 py-0.5 text-xs font-semibold text-[#D14E0A]">
+                AI · Pro
+              </span>
               <h2 className="font-display mt-4 text-3xl font-semibold tracking-[-0.02em]">
                 One button. Your shortlist.
               </h2>
               <p className="text-muted-foreground mt-3 max-w-md leading-relaxed">
-                Open a role and press Help source candidates — every CV in
-                your pool is scored against the brief, with one-click add to
+                Open a role and press Help source candidates — every CV in your
+                pool is scored against the brief, with one-click add to
                 pipeline.
               </p>
               <ul className="text-muted-foreground mt-5 space-y-2 text-sm">
-                <li className="flex gap-2.5"><span className="mt-2 size-1 shrink-0 rounded-full bg-[#EE5A0E]" />Semantic match, not keyword bingo</li>
-                <li className="flex gap-2.5"><span className="mt-2 size-1 shrink-0 rounded-full bg-[#EE5A0E]" />Relative strength across your own pool</li>
-                <li className="flex gap-2.5"><span className="mt-2 size-1 shrink-0 rounded-full bg-[#EE5A0E]" />A place to start — never a ranking of people</li>
+                <li className="flex gap-2.5">
+                  <span className="mt-2 size-1 shrink-0 rounded-full bg-[#EE5A0E]" />
+                  Semantic match, not keyword bingo
+                </li>
+                <li className="flex gap-2.5">
+                  <span className="mt-2 size-1 shrink-0 rounded-full bg-[#EE5A0E]" />
+                  Relative strength across your own pool
+                </li>
+                <li className="flex gap-2.5">
+                  <span className="mt-2 size-1 shrink-0 rounded-full bg-[#EE5A0E]" />
+                  A place to start — never a ranking of people
+                </li>
               </ul>
             </Reveal>
-            <Reveal delay={140}><SourcingVisual /></Reveal>
+            <Reveal delay={140}>
+              <SourcingVisual />
+            </Reveal>
           </div>
         </div>
       </section>
@@ -413,16 +476,32 @@ export default async function LandingPage() {
           </Reveal>
           <div className="mt-10 grid gap-8 sm:grid-cols-3">
             {[
-              { n: "01", t: "Load your pool", b: "Clients, roles, candidates. Paste CVs as they are — debriefs become searchable memory." },
-              { n: "02", t: "Ask in plain English", b: "Structure and meaning read together. The answer is a person, linked." },
-              { n: "03", t: "Place faster", b: "One click to pipeline. Drift gets flagged before searches go cold." },
+              {
+                n: "01",
+                t: "Load your pool",
+                b: "Clients, roles, candidates. Paste CVs as they are — debriefs become searchable memory.",
+              },
+              {
+                n: "02",
+                t: "Ask in plain English",
+                b: "Structure and meaning read together. The answer is a person, linked.",
+              },
+              {
+                n: "03",
+                t: "Place faster",
+                b: "One click to pipeline. Drift gets flagged before searches go cold.",
+              },
             ].map((step, i) => (
               <Reveal key={step.n} delay={i * 120}>
                 <span className="flex size-9 items-center justify-center rounded-full bg-[#FFF1E6] font-mono text-xs font-bold text-[#D14E0A]">
                   {step.n}
                 </span>
-                <h3 className="mt-3 text-lg font-semibold tracking-tight">{step.t}</h3>
-                <p className="text-muted-foreground mt-2 text-sm leading-relaxed">{step.b}</p>
+                <h3 className="mt-3 text-lg font-semibold tracking-tight">
+                  {step.t}
+                </h3>
+                <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
+                  {step.b}
+                </p>
               </Reveal>
             ))}
           </div>
@@ -439,15 +518,31 @@ export default async function LandingPage() {
           </Reveal>
           <div className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { t: "Permanent", b: "Long pipelines, many clients. Nothing slips between stages." },
-              { t: "Contract", b: "Availability and notice periods, answerable in one question." },
-              { t: "Executive search", b: "Years of confidential debriefs become your edge on the next mandate." },
-              { t: "Embedded & in-house", b: "One workspace per team, seats enforced automatically." },
+              {
+                t: "Permanent",
+                b: "Long pipelines, many clients. Nothing slips between stages.",
+              },
+              {
+                t: "Contract",
+                b: "Availability and notice periods, answerable in one question.",
+              },
+              {
+                t: "Executive search",
+                b: "Years of confidential debriefs become your edge on the next mandate.",
+              },
+              {
+                t: "Embedded & in-house",
+                b: "One workspace per team, seats enforced automatically.",
+              },
             ].map((useCase, i) => (
               <Reveal key={useCase.t} delay={i * 100}>
                 <span className="block h-0.5 w-8 rounded-full bg-gradient-to-r from-[#FFCE3B] to-[#EE5A0E]" />
-                <h3 className="mt-3 text-base font-semibold tracking-tight">{useCase.t}</h3>
-                <p className="text-muted-foreground mt-1.5 text-sm leading-relaxed">{useCase.b}</p>
+                <h3 className="mt-3 text-base font-semibold tracking-tight">
+                  {useCase.t}
+                </h3>
+                <p className="text-muted-foreground mt-1.5 text-sm leading-relaxed">
+                  {useCase.b}
+                </p>
               </Reveal>
             ))}
           </div>
@@ -458,17 +553,30 @@ export default async function LandingPage() {
       <section className="border-t">
         <div className="mx-auto grid w-full max-w-7xl gap-8 px-6 py-20 lg:grid-cols-3">
           {[
-            { t: "Your data stays yours", b: "Every workspace is isolated by design — the AI can only ever see your agency's records, enforced at the query layer." },
-            { t: "Answers cite their sources", b: "Every claim links back to the CV or debrief it came from. No black boxes, no invented candidates." },
-            { t: "People decide, not models", b: "The agent retrieves, summarises and acts on your instruction. It never scores, ranks out, or rejects anyone." },
+            {
+              t: "Your data stays yours",
+              b: "Every workspace is isolated by design — the AI can only ever see your agency's records, enforced at the query layer.",
+            },
+            {
+              t: "Answers cite their sources",
+              b: "Every claim links back to the CV or debrief it came from. No black boxes, no invented candidates.",
+            },
+            {
+              t: "People decide, not models",
+              b: "The agent retrieves, summarises and acts on your instruction. It never scores, ranks out, or rejects anyone.",
+            },
           ].map((item, i) => (
             <Reveal key={item.t} delay={i * 100}>
               <div className="bg-card h-full rounded-2xl border p-6 shadow-xs">
                 <span className="flex size-7 items-center justify-center rounded-full bg-[#FFF1E6] text-xs font-bold text-[#D14E0A]">
                   ✓
                 </span>
-                <h3 className="mt-3 text-base font-semibold tracking-tight">{item.t}</h3>
-                <p className="text-muted-foreground mt-2 text-sm leading-relaxed">{item.b}</p>
+                <h3 className="mt-3 text-base font-semibold tracking-tight">
+                  {item.t}
+                </h3>
+                <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
+                  {item.b}
+                </p>
               </div>
             </Reveal>
           ))}
@@ -479,8 +587,12 @@ export default async function LandingPage() {
       <section className="border-t">
         <div className="mx-auto w-full max-w-7xl px-6 py-24">
           <Reveal>
-            <h2 className="font-display text-3xl font-semibold tracking-[-0.02em]">Pricing that scales with your desk</h2>
-            <p className="text-muted-foreground mt-2 max-w-md text-sm">Per agency workspace. Seats enforced automatically.</p>
+            <h2 className="font-display text-3xl font-semibold tracking-[-0.02em]">
+              Pricing that scales with your desk
+            </h2>
+            <p className="text-muted-foreground mt-2 max-w-md text-sm">
+              Per agency workspace. Seats enforced automatically.
+            </p>
           </Reveal>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
             {PLANS.map((plan, i) => {
@@ -551,16 +663,22 @@ export default async function LandingPage() {
       <section className="border-t">
         <div className="mx-auto w-full max-w-3xl px-6 py-20">
           <Reveal>
-            <h2 className="font-display text-3xl font-semibold tracking-[-0.02em]">Questions, answered</h2>
+            <h2 className="font-display text-3xl font-semibold tracking-[-0.02em]">
+              Questions, answered
+            </h2>
           </Reveal>
           <div className="mt-8 divide-y">
             {FAQS.map((faq) => (
               <details key={faq.q} className="group py-4">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-medium">
                   {faq.q}
-                  <span className="text-muted-foreground transition-transform group-open:rotate-45">+</span>
+                  <span className="text-muted-foreground transition-transform group-open:rotate-45">
+                    +
+                  </span>
                 </summary>
-                <p className="text-muted-foreground mt-2 max-w-xl text-sm leading-relaxed">{faq.a}</p>
+                <p className="text-muted-foreground mt-2 max-w-xl text-sm leading-relaxed">
+                  {faq.a}
+                </p>
               </details>
             ))}
           </div>

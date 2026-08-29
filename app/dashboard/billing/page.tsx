@@ -1,54 +1,38 @@
 import { requireOrg } from "@/lib/tenant";
-import { fetchOrgPlans } from "@/lib/billing";
-import { PricingCards } from "@/components/billing/pricing-cards";
+import { readClient } from "@/lib/sanity/client";
+import { DirectUpiBilling, type PaymentHistoryItem } from "@/components/billing/direct-upi-billing";
 import { PageHeader } from "@/components/shell/panels";
-import { Badge } from "@/components/ui/badge";
 
 export default async function BillingPage() {
-  const { has } = await requireOrg();
+  const { orgId, org, isExpired } = await requireOrg();
 
-  const currentPlanSlug = has({ plan: "scale" })
-    ? "scale"
-    : has({ plan: "pro" })
-      ? "pro"
-      : "free_org";
-
-  let plans: Awaited<ReturnType<typeof fetchOrgPlans>> = [];
-  let plansError = false;
-  try {
-    plans = await fetchOrgPlans();
-  } catch {
-    plansError = true;
-  }
+  const payments = await readClient.fetch<PaymentHistoryItem[]>(
+    `*[_type == "paymentRecord" && orgId == $orgId] | order(submittedAt desc)[0...20]{
+      _id,
+      amount,
+      currency,
+      utrNumber,
+      status,
+      billingMonths,
+      submittedAt
+    }`,
+    { orgId },
+  );
 
   return (
-    <div className="flex flex-col gap-6 pb-4">
+    <div className="flex flex-col gap-6 pb-6">
       <PageHeader
-        title="Billing"
-        description="Plans are billed per agency workspace. Seat limits are enforced when inviting teammates."
-        actions={
-          <Badge variant="outline">
-            {currentPlanSlug === "free_org"
-              ? "Free plan"
-              : currentPlanSlug === "pro"
-                ? "Pro plan"
-                : "Scale plan"}
-          </Badge>
-        }
+        title="Subscription & Direct Billing"
+        description="Renew your workspace subscription directly via UPI or Bank Transfer."
       />
 
-      {plansError ? (
-        <p className="text-muted-foreground text-sm">
-          Plans could not be loaded right now. Try again in a moment.
-        </p>
-      ) : (
-        <PricingCards plans={plans} currentPlanSlug={currentPlanSlug} />
-      )}
-
-      <p className="text-muted-foreground text-xs">
-        Checkout opens in Clerk&apos;s secure drawer. Manage members, invoices
-        and cancellations from the Team page.
-      </p>
+      <DirectUpiBilling
+        orgName={org?.name || "Agency Workspace"}
+        plan={org?.plan || "Pro Desk"}
+        validUntil={org?.validUntil || null}
+        isExpired={isExpired}
+        payments={payments}
+      />
     </div>
   );
 }
