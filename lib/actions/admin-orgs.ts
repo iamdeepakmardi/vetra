@@ -125,7 +125,9 @@ export async function createClientOrganization(
   });
 
   clearOrgCache(orgId);
+  revalidatePath("/admin/organizations");
   revalidatePath("/organizations");
+  revalidatePath("/admin", "layout");
 
   return { ok: true, orgId, email: adminEmail };
 }
@@ -184,8 +186,11 @@ export async function updateOrganizationSettings(
     .commit();
 
   clearOrgCache(orgId);
+  revalidatePath(`/admin/organizations/${orgId}`);
   revalidatePath(`/organizations/${orgId}`);
+  revalidatePath("/admin/organizations");
   revalidatePath("/organizations");
+  revalidatePath("/admin", "layout");
 
   return { ok: true };
 }

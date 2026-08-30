@@ -134,3 +134,51 @@ export async function recordOffer(
   revalidatePath("/dashboard", "layout");
   return { ok: true };
 }
+
+export async function deleteApplication(
+  applicationId: string,
+): Promise<{ ok: true } | { error: string }> {
+  const { orgId } = await requireOrg();
+
+  try {
+    await assertOwned(applicationId, orgId);
+  } catch {
+    return { error: "That application is not in this workspace." };
+  }
+
+  const appData = await readClient.fetch<{
+    candidateId: string;
+    jobId: string;
+  } | null>(
+    `*[_id == $id && orgId == $orgId][0]{
+      "candidateId": candidate._ref,
+      "jobId": job._ref
+    }`,
+    { id: applicationId, orgId },
+  );
+
+  // Clean up any attached interviews
+  const attachedInterviews = await readClient.fetch<string[]>(
+    `*[_type == "interview" && application._ref == $applicationId]._id`,
+    { applicationId },
+  );
+  if (attachedInterviews.length > 0) {
+    const tx = writeClient.transaction();
+    for (const intId of attachedInterviews) {
+      tx.delete(intId);
+    }
+    await tx.commit();
+  }
+
+  await writeClient.delete(applicationId);
+
+  revalidatePath("/dashboard", "layout");
+  if (appData?.candidateId) {
+    revalidatePath(`/dashboard/candidates/${appData.candidateId}`);
+  }
+  if (appData?.jobId) {
+    revalidatePath(`/dashboard/jobs/${appData.jobId}`);
+  }
+  return { ok: true };
+}
+

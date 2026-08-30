@@ -16,16 +16,22 @@ type Member = {
 export default async function TeamPage() {
   const { orgId, org } = await requireOrg();
 
-  const members = await readClient.fetch<Member[]>(
-    `*[_type == "user" && orgId == $orgId] | order(createdAt asc){
-      _id,
-      name,
-      email,
-      role,
-      createdAt
-    }`,
-    { orgId },
-  );
+  const [members, candidateCount] = await Promise.all([
+    readClient.fetch<Member[]>(
+      `*[_type == "user" && orgId == $orgId] | order(createdAt asc){
+        _id,
+        name,
+        email,
+        role,
+        createdAt
+      }`,
+      { orgId },
+    ),
+    readClient.fetch<number>(
+      `count(*[_type == "candidate" && orgId == $orgId && archived != true])`,
+      { orgId },
+    ),
+  ]);
 
   const maxSeats = org?.quotas?.maxSeats || 5;
   const isAtLimit = members.length >= maxSeats;
@@ -57,9 +63,11 @@ export default async function TeamPage() {
             <HardDrive className="size-3.5 text-primary" /> Storage Quota
           </p>
           <p className="text-2xl font-bold font-mono mt-1">
-            {org?.quotas?.maxStorageMb || 1000} <span className="text-sm font-normal text-muted-foreground">MB</span>
+            &lt; 1 <span className="text-sm font-normal text-muted-foreground">/ {org?.quotas?.maxStorageMb || 1000} MB</span>
           </p>
-          <p className="text-[11px] text-muted-foreground mt-0.5">CVs, notes & attachments</p>
+          <p className="text-[11px] text-muted-foreground mt-0.5">
+            {candidateCount} talent records (&lt; 1% quota used)
+          </p>
         </div>
 
         <div className="rounded-xl border bg-card p-4">

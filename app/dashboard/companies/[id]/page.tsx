@@ -11,6 +11,7 @@ import { StageMixBar } from "@/components/stage-mix-bar";
 import { Section, FieldRow } from "@/components/shell/panels";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DeleteCompanyDialog } from "@/components/companies/delete-company-dialog";
 
 type CompanyDoc = {
   _id: string;
@@ -172,6 +173,11 @@ export default async function CompanyPage({
           >
             Edit
           </Button>
+          <DeleteCompanyDialog
+            companyId={company._id}
+            companyName={company.name}
+            jobsCount={jobs.length}
+          />
         </div>
       </div>
 

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireOrg, orgRef, assertOwned } from "@/lib/tenant";
-import { writeClient } from "@/lib/sanity/client";
+import { readClient, writeClient } from "@/lib/sanity/client";
 
 function optionalText(formData: FormData, key: string): string | undefined {
   const value = formData.get(key);
@@ -73,3 +73,31 @@ export async function updateCompany(
   revalidatePath(`/dashboard/companies/${id}`);
   return { ok: true };
 }
+
+export type DeleteCompanyResult = { ok: true } | { error: string };
+
+export async function deleteCompany(id: string): Promise<DeleteCompanyResult> {
+  const { orgId } = await requireOrg();
+  try {
+    await assertOwned(id, orgId);
+  } catch {
+    return { error: "That company is not in this workspace." };
+  }
+
+  const jobCount = await readClient.fetch<number>(
+    `count(*[_type == "job" && orgId == $orgId && company._ref == $id])`,
+    { orgId, id },
+  );
+  if (jobCount > 0) {
+    return {
+      error: `Cannot delete company: it has ${jobCount} job role(s) linked to it.`,
+    };
+  }
+
+  await writeClient.delete(id);
+
+  revalidatePath("/dashboard/companies");
+  revalidatePath("/dashboard", "layout");
+  return { ok: true };
+}
+

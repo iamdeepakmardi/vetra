@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { readClient } from "@/lib/sanity/client";
 import { verifyPassword } from "@/lib/auth/password";
@@ -49,5 +50,9 @@ export async function adminLogin(formData: FormData): Promise<AdminLoginResult> 
 
 export async function adminLogout() {
   await clearAdminSession();
-  redirect("/login");
+  const headerList = await headers();
+  const host = headerList.get("host") || "";
+  const isAdminSubdomain = host.startsWith("admin.") || host.startsWith("admin-");
+  redirect(isAdminSubdomain ? "/login" : "/admin/login");
 }
+

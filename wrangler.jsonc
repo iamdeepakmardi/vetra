@@ -16,6 +16,9 @@
     "SANITY_API_WRITE_TOKEN": "skLKVzMmI6ROzAHXHMAScPWiVU1EBqfJbnLqYEGUcH3dpbHyA34fQiqde2eHnNRTIxVCowr4SouLOo6KTxpO4wG4wHPMme1SW0RIMus7Lz3wSKrUeMrtKtPFyJEd6jup90Sk4FgGvuzc1cEOw2cyhNdaDSla6JHVkvdSzLYIegCLSgWfhjwx",
     "SANITY_CONTEXT_MCP_BASE_URL": "https://api.sanity.io/v2026-03-03/context/mcp/lear7f32/production",
     "NEXT_PUBLIC_SANITY_STUDIO_URL": "https://vetra-crm.sanity.studio",
-    "SESSION_SECRET": "vetra_super_secret_session_key_cloudflare_2026_agency"
+    "SESSION_SECRET": "vetra_super_secret_session_key_cloudflare_2026_agency",
+    "GEMINI_API_KEY": "AQ.Ab8RN6KPQ--I21VHYI07JdR8el6B-TjXlfSKZWCl49Gi2p31xw",
+    "GOOGLE_GENERATIVE_AI_API_KEY": "AQ.Ab8RN6KPQ--I21VHYI07JdR8el6B-TjXlfSKZWCl49Gi2p31xw",
+    "GEMINI_MODEL": "gemini-3.5-flash-lite"
   }
 }

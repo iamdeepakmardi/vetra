@@ -6,6 +6,7 @@ import {
   recordManualPayment,
 } from "@/lib/actions/admin-payments";
 import { PageHeader } from "@/components/shell/panels";
+import { RejectPaymentDialog } from "@/components/admin/reject-payment-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -80,11 +81,6 @@ export default async function AdminPaymentsPage() {
   async function handleApprove(id: string) {
     "use server";
     await approvePayment(id);
-  }
-
-  async function handleReject(id: string) {
-    "use server";
-    await rejectPayment(id, "Rejected by agency admin");
   }
 
   return (
@@ -189,16 +185,12 @@ export default async function AdminPaymentsPage() {
                             <CheckCircle2 className="size-3" /> Approve (+{p.billingMonths || 1}m)
                           </Button>
                         </form>
-                        <form action={handleReject.bind(null, p._id)}>
-                          <Button
-                            type="submit"
-                            variant="ghost"
-                            size="sm"
-                            className="text-destructive hover:bg-destructive/10 h-7 text-xs"
-                          >
-                            <XCircle className="size-3" /> Reject
-                          </Button>
-                        </form>
+                        <RejectPaymentDialog
+                          paymentId={p._id}
+                          utrNumber={p.utrNumber}
+                          amount={p.amount}
+                          orgName={p.orgName || "Client Agency"}
+                        />
                       </div>
                     </td>
                   </tr>

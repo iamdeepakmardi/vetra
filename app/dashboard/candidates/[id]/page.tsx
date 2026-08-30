@@ -3,11 +3,13 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { requireOrg } from "@/lib/tenant";
 import { readClient } from "@/lib/sanity/client";
-import { archiveCandidate } from "@/lib/actions/candidates";
+import { archiveCandidate, unarchiveCandidate } from "@/lib/actions/candidates";
 import { type Stage } from "@/sanity/schemas/stages";
 import { StagePill } from "@/components/stage-rail";
 import { InitialsChip } from "@/components/initials-chip";
 import { LogInterviewModal } from "@/components/candidates/log-interview-form";
+import { EditInterviewDialog } from "@/components/candidates/edit-interview-dialog";
+import { RemoveApplicationButton } from "@/components/applications/remove-application-button";
 import { RecordOfferDialog } from "@/components/offers/record-offer-dialog";
 import { Section, FieldRow } from "@/components/shell/panels";
 import { SubmitButton } from "@/components/submit-button";
@@ -226,7 +228,11 @@ export default async function CandidatePage({
           >
             Edit
           </Button>
-          {!candidate.archived && (
+          {candidate.archived ? (
+            <form action={unarchiveCandidate.bind(null, candidate._id)}>
+              <SubmitButton variant="outline">Unarchive</SubmitButton>
+            </form>
+          ) : (
             <form action={archiveCandidate.bind(null, candidate._id)}>
               <SubmitButton variant="outline">Archive</SubmitButton>
             </form>
@@ -322,6 +328,11 @@ export default async function CandidatePage({
                       >
                         {inStage}d in stage
                       </span>
+                      <RemoveApplicationButton
+                        applicationId={application._id}
+                        candidateName={candidate.name}
+                        jobTitle={application.job?.title}
+                      />
                     </div>
                   );
                 })}
@@ -365,6 +376,16 @@ export default async function CandidatePage({
                         >
                           {OUTCOME_LABELS[outcome] ?? outcome}
                         </span>
+                        <div className="flex-1" />
+                        <EditInterviewDialog
+                          interviewId={interview._id}
+                          candidateId={candidate._id}
+                          initialRoundName={interview.roundName}
+                          initialScheduledAt={interview.scheduledAt}
+                          initialInterviewer={interview.interviewer}
+                          initialFeedbackText={interview.feedbackText}
+                          initialOutcome={interview.outcome}
+                        />
                       </div>
                       <p className="text-muted-foreground mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
                         {interview.interviewer ? (

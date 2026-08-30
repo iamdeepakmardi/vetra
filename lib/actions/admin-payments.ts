@@ -56,9 +56,12 @@ export async function approvePayment(
     .commit();
 
   clearOrgCache(payment.orgId);
+  revalidatePath("/admin/payments");
   revalidatePath("/payments");
+  revalidatePath("/admin/organizations");
   revalidatePath("/organizations");
   revalidatePath("/dashboard/billing");
+  revalidatePath("/admin", "layout");
 
   return { ok: true };
 }
@@ -79,7 +82,9 @@ export async function rejectPayment(
     })
     .commit();
 
+  revalidatePath("/admin/payments");
   revalidatePath("/payments");
+  revalidatePath("/admin", "layout");
   return { ok: true };
 }
 
@@ -110,7 +115,9 @@ export async function recordManualPayment(formData: FormData) {
   });
 
   await approvePayment(payment._id);
+  revalidatePath("/admin/payments");
   revalidatePath("/payments");
+  revalidatePath("/admin", "layout");
 }
 
 /**

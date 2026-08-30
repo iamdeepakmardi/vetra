@@ -80,6 +80,16 @@ export async function archiveCandidate(id: string): Promise<void> {
   revalidatePath(`/dashboard/candidates/${id}`);
 }
 
+export async function unarchiveCandidate(id: string): Promise<void> {
+  const { orgId } = await requireOrg();
+  await assertOwned(id, orgId);
+
+  await writeClient.patch(id).set({ archived: false }).commit();
+
+  revalidatePath("/dashboard/candidates");
+  revalidatePath(`/dashboard/candidates/${id}`);
+}
+
 export type UpdateCandidateResult = { ok: true } | { error: string };
 
 export async function updateCandidate(

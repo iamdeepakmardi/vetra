@@ -82,23 +82,37 @@ export default async function proxy(req: NextRequest) {
 
   // ===================================================
   // 2. MAIN DOMAIN (e.g. yourdomain.com / localhost:3000)
-  // Super Admin routes DO NOT exist on the main domain:
-  // Redirect directly to the Admin Subdomain!
+  // Support /admin directly while protecting with adminToken
   // ===================================================
-  if (
-    pathname === "/admin" ||
-    pathname.startsWith("/admin/") ||
-    pathname === "/organizations" ||
-    pathname.startsWith("/organizations/") ||
-    pathname === "/payments" ||
-    pathname.startsWith("/payments/") ||
-    pathname === "/login"
-  ) {
-    const targetPath =
-      pathname === "/login" || pathname === "/admin" || pathname === "/admin/login"
-        ? "/login"
-        : pathname.replace(/^\/admin/, "");
-    return NextResponse.redirect(new URL(targetPath, adminOrigin));
+  if (pathname === "/admin") {
+    return NextResponse.redirect(new URL("/admin/organizations", req.url));
+  }
+
+  if (pathname.startsWith("/admin/")) {
+    if (pathname === "/admin/login") {
+      if (adminToken) {
+        return NextResponse.redirect(new URL("/admin/organizations", req.url));
+      }
+      return NextResponse.next();
+    }
+
+    // Protect all /admin/* routes
+    if (!adminToken) {
+      return NextResponse.redirect(new URL("/admin/login", req.url));
+    }
+
+    return NextResponse.next();
+  }
+
+  // Redirect admin clean paths to /admin/* if accessed on main domain
+  if (pathname === "/organizations" || pathname.startsWith("/organizations/")) {
+    return NextResponse.redirect(new URL(`/admin${pathname}`, req.url));
+  }
+  if (pathname === "/payments" || pathname.startsWith("/payments/")) {
+    return NextResponse.redirect(new URL(`/admin${pathname}`, req.url));
+  }
+  if (pathname === "/login") {
+    return NextResponse.redirect(new URL("/admin/login", req.url));
   }
 
   // Public client routes

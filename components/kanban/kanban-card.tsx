@@ -4,6 +4,7 @@ import { useDraggable } from "@dnd-kit/core";
 import { type Stage } from "@/sanity/schemas/stages";
 import { InitialsChip } from "@/components/initials-chip";
 import { RecordOfferDialog } from "@/components/offers/record-offer-dialog";
+import { RemoveApplicationButton } from "@/components/applications/remove-application-button";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 
@@ -102,14 +103,22 @@ export function KanbanCardContent({
             {days === 0 ? "Moved today" : `${days}d in stage`}
           </span>
         )}
-        {stale ? (
-          <span
-            className="text-stage-offer bg-stage-offer/10 rounded px-1.5 py-0.5 text-[11px] font-medium tabular-nums"
-            suppressHydrationWarning
-          >
-            stale {days}d
-          </span>
-        ) : null}
+        <div className="flex items-center gap-1.5">
+          {stale ? (
+            <span
+              className="text-stage-offer bg-stage-offer/10 rounded px-1.5 py-0.5 text-[11px] font-medium tabular-nums"
+              suppressHydrationWarning
+            >
+              stale {days}d
+            </span>
+          ) : null}
+          {!dragging && (
+            <RemoveApplicationButton
+              applicationId={application._id}
+              candidateName={application.candidateName}
+            />
+          )}
+        </div>
       </div>
     </div>
   );

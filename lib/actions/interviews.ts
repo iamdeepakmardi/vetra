@@ -75,3 +75,66 @@ export async function createInterview(
   revalidatePath(`/dashboard/candidates/${input.candidateId}`);
   return { id: doc._id };
 }
+
+export type UpdateInterviewInput = {
+  interviewId: string;
+  candidateId: string;
+  roundName: string;
+  scheduledAt?: string;
+  interviewer?: string;
+  feedbackText?: string;
+  outcome?: string;
+};
+
+export async function updateInterview(
+  input: UpdateInterviewInput,
+): Promise<{ ok: true } | { error: string }> {
+  const { orgId } = await requireOrg();
+  await assertOwned(input.interviewId, orgId);
+
+  const roundName = input.roundName?.trim();
+  if (!roundName) return { error: "Round name is required." };
+
+  let scheduledAt: string | null = null;
+  if (input.scheduledAt) {
+    const parsed = new Date(input.scheduledAt);
+    if (!Number.isNaN(parsed.getTime())) {
+      scheduledAt = parsed.toISOString();
+    }
+  }
+
+  const outcome: Outcome =
+    input.outcome && (OUTCOMES as readonly string[]).includes(input.outcome)
+      ? (input.outcome as Outcome)
+      : "pending";
+
+  await writeClient
+    .patch(input.interviewId)
+    .set({
+      roundName,
+      scheduledAt: scheduledAt || null,
+      interviewer: input.interviewer?.trim() || null,
+      feedbackText: input.feedbackText?.trim() || null,
+      outcome,
+    })
+    .commit();
+
+  revalidatePath(`/dashboard/candidates/${input.candidateId}`);
+  revalidatePath("/dashboard", "layout");
+  return { ok: true };
+}
+
+export async function deleteInterview(
+  interviewId: string,
+  candidateId: string,
+): Promise<{ ok: true } | { error: string }> {
+  const { orgId } = await requireOrg();
+  await assertOwned(interviewId, orgId);
+
+  await writeClient.delete(interviewId);
+
+  revalidatePath(`/dashboard/candidates/${candidateId}`);
+  revalidatePath("/dashboard", "layout");
+  return { ok: true };
+}
+
