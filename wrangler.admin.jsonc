@@ -15,6 +15,7 @@
     "SANITY_API_READ_TOKEN": "skrBYum0pCsGlBk3gN5DVOixFYTZR87voJhe1Ywz50zPJj5TUZFwsNUykGsrS1MdSggsEnuIF6mn4j33CWKwe6M1NblkG3UdvFoyT3Qbc5IYmibCuHzsUFrhtRv0qvtrYe0RMKEHoJ707FM5y9huXMz3pcAB9eGjhwF4yBxkrply5SjdwRuA",
     "SANITY_API_WRITE_TOKEN": "skLKVzMmI6ROzAHXHMAScPWiVU1EBqfJbnLqYEGUcH3dpbHyA34fQiqde2eHnNRTIxVCowr4SouLOo6KTxpO4wG4wHPMme1SW0RIMus7Lz3wSKrUeMrtKtPFyJEd6jup90Sk4FgGvuzc1cEOw2cyhNdaDSla6JHVkvdSzLYIegCLSgWfhjwx",
     "SANITY_CONTEXT_MCP_BASE_URL": "https://api.sanity.io/v2026-03-03/context/mcp/lear7f32/production",
+    "NEXT_PUBLIC_SANITY_STUDIO_URL": "https://vetra-crm.sanity.studio",
     "SESSION_SECRET": "vetra_super_secret_session_key_cloudflare_2026_agency"
   }
 }

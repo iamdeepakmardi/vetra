@@ -1,10 +1,7 @@
-import { NextStudio } from "next-sanity/studio";
-import config from "@/sanity.config";
-
-export const dynamic = "force-static";
-
-export { metadata, viewport } from "next-sanity/studio";
+import { redirect } from "next/navigation";
 
 export default function StudioPage() {
-  return <NextStudio config={config} />;
+  const studioUrl =
+    process.env.NEXT_PUBLIC_SANITY_STUDIO_URL || "https://vetra-crm.sanity.studio";
+  redirect(studioUrl);
 }
