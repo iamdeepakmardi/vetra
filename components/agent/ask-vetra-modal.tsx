@@ -3,7 +3,7 @@
 import * as React from "react";
 import { usePathname } from "next/navigation";
 import { CornerDownLeft, Sparkles } from "lucide-react";
-import { suggestionsFor } from "@/components/agent/AgentPanel";
+import { suggestionsFor } from "@/lib/agent-suggestions";
 import { askVetra } from "@/components/today/ask-vetra";
 import {
   Dialog,

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { ADMIN_SESSION_COOKIE_NAME, SESSION_COOKIE_NAME } from "@/lib/auth/session";
+import { ADMIN_SESSION_COOKIE_NAME, SESSION_COOKIE_NAME } from "@/lib/auth/constants";
 
 function getAdminOrigin(req: NextRequest): string {
   const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || "localhost:3000";
@@ -19,7 +19,7 @@ function getClientOrigin(req: NextRequest): string {
   return `${proto}://${mainHost}`;
 }
 
-export default async function proxy(req: NextRequest) {
+export default async function middleware(req: NextRequest) {
   const url = req.nextUrl.clone();
   const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || "";
   const { pathname } = url;

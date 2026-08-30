@@ -1,7 +1,7 @@
 import { requireOrg } from "@/lib/tenant";
-import { AgentPanel } from "./AgentPanel";
+import { AgentClientWrapper } from "./AgentClientWrapper";
 
 export async function AgentDock() {
   const { has } = await requireOrg();
-  return <AgentPanel allowed={has({ feature: "ai_agent" })} />;
+  return <AgentClientWrapper allowed={has({ feature: "ai_agent" })} />;
 }
