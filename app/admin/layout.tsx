@@ -57,7 +57,7 @@ export default async function AdminLayout({
         </div>
 
         {/* Main Content Area matching client dashboard shell */}
-        <main className="flex min-w-0 flex-1 flex-col px-5 pb-24 lg:px-8">
+        <main className="flex min-w-0 flex-1 flex-col px-3 sm:px-5 pb-24 lg:px-8">
           <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col">
             {children}
           </div>
