@@ -4,14 +4,8 @@ import { z } from "zod";
 import { STAGES } from "@/sanity/schemas/stages";
 import { createCompany } from "@/lib/actions/companies";
 import { createJob, closeJob, reopenJob } from "@/lib/actions/jobs";
-import {
-  createCandidate,
-  archiveCandidate,
-} from "@/lib/actions/candidates";
-import {
-  createApplication,
-  moveApplication,
-} from "@/lib/actions/applications";
+import { createCandidate, archiveCandidate } from "@/lib/actions/candidates";
+import { createApplication, moveApplication } from "@/lib/actions/applications";
 import { createInterview } from "@/lib/actions/interviews";
 
 /**
@@ -29,7 +23,13 @@ const SENIORITIES = [
   "lead",
   "executive",
 ] as const;
-const SOURCES = ["referral", "linkedin", "job-board", "outreach", "other"] as const;
+const SOURCES = [
+  "referral",
+  "linkedin",
+  "job-board",
+  "outreach",
+  "other",
+] as const;
 const OUTCOMES = ["pending", "pass", "fail"] as const;
 
 function toFormData(fields: Record<string, string | undefined>): FormData {
@@ -56,7 +56,10 @@ export function buildActionTools() {
           await createCompany(toFormData(input));
           return { ok: true, message: `Company "${input.name}" created.` };
         } catch (e) {
-          return { error: e instanceof Error ? e.message : "Could not create the company." };
+          return {
+            error:
+              e instanceof Error ? e.message : "Could not create the company.",
+          };
         }
       },
     }),
@@ -66,7 +69,10 @@ export function buildActionTools() {
         "Open a new job at one of the agency's client companies. Requires a real company _id — look it up with groq_query first. Free-plan job caps apply.",
       inputSchema: z.object({
         title: z.string().min(1),
-        companyId: z.string().min(1).describe("The _id of an existing company document"),
+        companyId: z
+          .string()
+          .min(1)
+          .describe("The _id of an existing company document"),
         description: z.string().optional(),
         seniority: z.enum(SENIORITIES).optional(),
         salaryRange: z.string().optional(),
@@ -105,7 +111,10 @@ export function buildActionTools() {
         email: z.string().optional(),
         headline: z.string().optional(),
         skills: z.array(z.string()).optional(),
-        cvText: z.string().optional().describe("Full CV / profile text if the user provides it"),
+        cvText: z
+          .string()
+          .optional()
+          .describe("Full CV / profile text if the user provides it"),
         source: z.enum(SOURCES).optional(),
       }),
       execute: async (input) => {
@@ -147,7 +156,10 @@ export function buildActionTools() {
         const result = await createApplication(jobId, candidateId);
         return "error" in result
           ? result
-          : { ok: true, message: "Candidate added to the pipeline at 'applied'." };
+          : {
+              ok: true,
+              message: "Candidate added to the pipeline at 'applied'.",
+            };
       },
     }),
 
@@ -203,7 +215,10 @@ export function buildClientTools() {
       description:
         "Navigate the user's browser to a dashboard page, e.g. after citing a candidate the user wants to open. Only /dashboard paths are allowed.",
       inputSchema: z.object({
-        path: z.string().min(1).describe("A /dashboard/... path, e.g. /dashboard/candidates/<_id>"),
+        path: z
+          .string()
+          .min(1)
+          .describe("A /dashboard/... path, e.g. /dashboard/candidates/<_id>"),
       }),
     }),
   };

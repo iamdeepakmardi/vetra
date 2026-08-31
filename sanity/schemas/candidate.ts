@@ -36,7 +36,8 @@ export const candidate = defineType({
       name: "avatarUrl",
       title: "Avatar URL",
       type: "url",
-      description: "Profile photo (seeded demo data uses placeholder portraits)",
+      description:
+        "Profile photo (seeded demo data uses placeholder portraits)",
     }),
     defineField({
       name: "skills",

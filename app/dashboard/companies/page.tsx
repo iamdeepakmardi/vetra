@@ -80,7 +80,10 @@ function median(values: number[]): number {
   return sorted[Math.floor(sorted.length / 2)];
 }
 
-function searchBlurb(job: CompanyRow["openJobs"][number], apps: AppRow[]): string {
+function searchBlurb(
+  job: CompanyRow["openJobs"][number],
+  apps: AppRow[],
+): string {
   const jobApps = job.apps;
   const offer = apps.find((app) => app.stage === "offer");
   const offerInJob = jobApps.some((app) => app.stage === "offer");
@@ -99,9 +102,7 @@ function searchBlurb(job: CompanyRow["openJobs"][number], apps: AppRow[]): strin
   }
   const stale = jobApps.filter((app) => {
     const d = daysSince(app.stageUpdatedAt);
-    return (
-      d !== null && d > 14 && !["hired", "rejected"].includes(app.stage)
-    );
+    return d !== null && d > 14 && !["hired", "rejected"].includes(app.stage);
   }).length;
   if (stale > 0) return `${stale} sitting stale — worth a nudge.`;
   const interviewing = jobApps.filter((a) => a.stage === "interviewing").length;
@@ -147,7 +148,8 @@ export default async function LedgerPage({
     const offerApp = liveApps.find((app) => app.stage === "offer");
     const offerDays = offerApp ? (daysSince(offerApp.stageUpdatedAt) ?? 0) : 0;
     const recentHire = company.apps.find(
-      (app) => app.stage === "hired" && (daysSince(app.stageUpdatedAt) ?? 99) <= 7,
+      (app) =>
+        app.stage === "hired" && (daysSince(app.stageUpdatedAt) ?? 99) <= 7,
     );
     const dormant = company.openJobs.length === 0 && liveApps.length === 0;
 
@@ -195,7 +197,11 @@ export default async function LedgerPage({
           value: String(company.apps.filter((a) => a.stage === "hired").length),
           mono: true,
         },
-        { label: "Live candidates", value: String(liveApps.length), mono: true },
+        {
+          label: "Live candidates",
+          value: String(liveApps.length),
+          mono: true,
+        },
         {
           label: "Median days in stage",
           value: String(

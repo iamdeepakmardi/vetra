@@ -5,6 +5,7 @@
 Vetra provides a dedicated **Super Admin Management Console** accessible via the `admin.*` subdomain (e.g. `admin.vetracrm.com` or `admin.localhost:3000`) or via `/admin` on the main domain.
 
 This console enables platform operators and SaaS owners to:
+
 1. **Provision New Agency Tenants**: Create custom workspace domains with predefined subscription plans, limits, and administrator credentials.
 2. **Configure Granular Quotas & Feature Flags**: Override limits on jobs, candidate pool sizes, recruiter seats, and access to the Ask Vetra AI copilot.
 3. **Verify Direct UPI & Bank Wire Payments**: Review 12-digit UPI reference numbers (UTR), approve subscription extensions, or reject invalid transactions.
@@ -15,10 +16,12 @@ This console enables platform operators and SaaS owners to:
 ## 2. Agency Workspace Lifecycle Management (`/organizations`)
 
 ### 2.1 Provisioning a New Agency Workspace
+
 To onboard a new recruitment agency:
+
 1. In the Super Admin console, click **"Create Workspace"** on the Organizations page.
 2. Enter the following parameters:
-   - **Agency Name**: (e.g. *"Apex Talent Partners"*).
+   - **Agency Name**: (e.g. _"Apex Talent Partners"_).
    - **Workspace Slug**: Unique URL-safe identifier (e.g. `apex-talent`).
    - **Admin Name & Email**: Primary administrator account credentials.
    - **Initial Password**: Temporary password for the agency director.
@@ -30,17 +33,18 @@ To onboard a new recruitment agency:
    - Automatically initializes default quotas (5 seats for Pro, 20 seats for Scale).
 
 ### 2.2 Editing Agency Quotas & Feature Flags (`/organizations/[id]`)
+
 Super Admins have real-time control over individual agency capabilities:
 
-| Setting / Flag | Schema Path | Operational Impact |
-| :--- | :--- | :--- |
-| **Subscription Status** | `organization.subscriptionStatus` | `active`, `trial`, `expired`, or `suspended`. Setting to `expired` restricts agency access and displays renewal banners. |
-| **Valid Until** | `organization.validUntil` | Timestamp when the workspace expires. Automatically checked on every request by `requireOrg()`. |
-| **AI Talent Agent** | `organization.featureFlags.ai_agent` | Enables or disables access to Ask Vetra copilot and one-click AI candidate sourcing. |
-| **Unlimited Jobs** | `organization.featureFlags.unlimited_jobs` | Bypasses the 1-job cap for Free tier workspaces. |
-| **Unlimited Candidates** | `organization.featureFlags.unlimited_candidates` | Bypasses the 25-candidate talent pool limit. |
-| **Max Recruiter Seats** | `organization.quotas.maxSeats` | Controls the maximum number of recruiter teammate accounts that can be provisioned at `/dashboard/org`. |
-| **Storage Quota (MB)** | `organization.quotas.maxStorageMb` | Storage allowance for candidate CVs and attachments. |
+| Setting / Flag           | Schema Path                                      | Operational Impact                                                                                                       |
+| :----------------------- | :----------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- |
+| **Subscription Status**  | `organization.subscriptionStatus`                | `active`, `trial`, `expired`, or `suspended`. Setting to `expired` restricts agency access and displays renewal banners. |
+| **Valid Until**          | `organization.validUntil`                        | Timestamp when the workspace expires. Automatically checked on every request by `requireOrg()`.                          |
+| **AI Talent Agent**      | `organization.featureFlags.ai_agent`             | Enables or disables access to Ask Vetra copilot and one-click AI candidate sourcing.                                     |
+| **Unlimited Jobs**       | `organization.featureFlags.unlimited_jobs`       | Bypasses the 1-job cap for Free tier workspaces.                                                                         |
+| **Unlimited Candidates** | `organization.featureFlags.unlimited_candidates` | Bypasses the 25-candidate talent pool limit.                                                                             |
+| **Max Recruiter Seats**  | `organization.quotas.maxSeats`                   | Controls the maximum number of recruiter teammate accounts that can be provisioned at `/dashboard/org`.                  |
+| **Storage Quota (MB)**   | `organization.quotas.maxStorageMb`               | Storage allowance for candidate CVs and attachments.                                                                     |
 
 ---
 
@@ -81,6 +85,7 @@ Vetra includes a native billing workflow designed for direct bank transfers and 
 ```
 
 ### 3.1 Reviewing & Approving Payments
+
 1. Navigate to **Payments Ledger** (`/admin/payments` or `/payments` on admin subdomain).
 2. The **Pending Verifications** section lists all unverified client submissions.
 3. Review the Workspace Name, Submitted By, UTR / Transaction Reference Number, and Amount (₹ INR).
@@ -92,7 +97,9 @@ Vetra includes a native billing workflow designed for direct bank transfers and 
    - Invalidates the in-memory `orgCache`, immediately restoring full platform access to the agency.
 
 ### 3.2 Recording Manual / Cash / Wire Payments
+
 If an agency pays via annual enterprise check, international wire, or cash:
+
 1. Scroll to the **"Record Manual / Offline Payment"** form at `/admin/payments`.
 2. Select the target workspace from the dropdown.
 3. Enter the amount (₹ INR), extension duration (e.g. 12 Months), and reference number.

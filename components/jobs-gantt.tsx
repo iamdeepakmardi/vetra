@@ -58,7 +58,12 @@ export function JobsGantt({ jobs }: { jobs: GanttJob[] }) {
         job.status === "closed"
           ? Math.min(Math.max(lastActivity, start + 5 * DAY), now)
           : now;
-      return { job, start, end, staleCount: job.applications.filter(isStale).length };
+      return {
+        job,
+        start,
+        end,
+        staleCount: job.applications.filter(isStale).length,
+      };
     })
     .sort((a, b) => a.start - b.start);
 
@@ -76,9 +81,14 @@ export function JobsGantt({ jobs }: { jobs: GanttJob[] }) {
   );
 
   return (
-    <div className="relative border-t pt-6">
-      {/* Date gridlines + today marker, behind the bars */}
-      <div className="pointer-events-none absolute inset-x-0 top-6 bottom-7">
+    <div className="relative border-t pt-4">
+      <div className="text-muted-foreground/60 mb-2 flex items-center justify-end font-mono text-[10px] sm:hidden">
+        <span>← Swipe to pan timeline →</span>
+      </div>
+      <div className="overflow-x-auto pb-2">
+        <div className="relative min-w-[640px] pt-6">
+          {/* Date gridlines + today marker, behind the bars */}
+          <div className="pointer-events-none absolute inset-x-0 top-6 bottom-7">
         {ticks.slice(1, -1).map((tick) => (
           <span
             key={tick}
@@ -157,6 +167,8 @@ export function JobsGantt({ jobs }: { jobs: GanttJob[] }) {
             {tickLabel(tick)}
           </span>
         ))}
+      </div>
+        </div>
       </div>
     </div>
   );

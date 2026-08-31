@@ -97,11 +97,11 @@ function Stat({
   accent?: boolean;
 }) {
   return (
-    <div className="px-5 first:pl-0">
-      <p className="text-muted-foreground text-[11px] font-medium">{label}</p>
+    <div className="p-3 sm:p-4">
+      <p className="text-muted-foreground text-[11px] font-medium leading-tight">{label}</p>
       <p
         className={cn(
-          "mt-0.5 text-xl font-semibold tabular-nums",
+          "mt-1 text-lg sm:text-xl font-semibold tabular-nums",
           accent && "text-stage-offer",
         )}
       >
@@ -179,8 +179,7 @@ export default async function JobPage({
   // Pipeline summary — all computed from the board data already fetched.
   const stageCounts: Partial<Record<Stage, number>> = {};
   for (const application of applications) {
-    stageCounts[application.stage] =
-      (stageCounts[application.stage] ?? 0) + 1;
+    stageCounts[application.stage] = (stageCounts[application.stage] ?? 0) + 1;
   }
   const staleCount = applications.filter(isStale).length;
 
@@ -270,7 +269,13 @@ export default async function JobPage({
           >
             Edit
           </Button>
-          <form action={isOpen ? closeJob.bind(null, job._id) : reopenJob.bind(null, job._id)}>
+          <form
+            action={
+              isOpen
+                ? closeJob.bind(null, job._id)
+                : reopenJob.bind(null, job._id)
+            }
+          >
             <SubmitButton size="sm" variant="outline">
               {isOpen ? "Close job" : "Reopen job"}
             </SubmitButton>
@@ -278,13 +283,15 @@ export default async function JobPage({
         </div>
       </div>
 
-      {/* Stat strip — one inline row, hairline dividers, pipeline mix at the end */}
-      <div className="mt-6 flex flex-wrap items-stretch gap-y-3 divide-x">
-        <Stat label="Total applications" value={applications.length} />
-        <Stat label="Interviewing" value={stageCounts.interviewing ?? 0} />
-        <Stat label="Offers" value={stageCounts.offer ?? 0} />
-        <Stat label="Stale" value={staleCount} accent={staleCount > 0} />
-        <div className="flex min-w-56 flex-1 flex-col justify-center px-5">
+      {/* Stat strip — responsive grid on mobile, inline with pipeline mix */}
+      <div className="mt-6 rounded-lg border bg-card overflow-hidden">
+        <div className="grid grid-cols-2 divide-x divide-y border-b sm:grid-cols-4 sm:divide-y-0">
+          <Stat label="Total applications" value={applications.length} />
+          <Stat label="Interviewing" value={stageCounts.interviewing ?? 0} />
+          <Stat label="Offers" value={stageCounts.offer ?? 0} />
+          <Stat label="Stale" value={staleCount} accent={staleCount > 0} />
+        </div>
+        <div className="flex flex-col justify-center p-3 sm:px-4 sm:py-3">
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-muted-foreground text-[11px] font-medium">
               Pipeline mix

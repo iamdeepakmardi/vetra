@@ -100,4 +100,3 @@ export async function deleteCompany(id: string): Promise<DeleteCompanyResult> {
   revalidatePath("/dashboard", "layout");
   return { ok: true };
 }
-

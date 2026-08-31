@@ -31,7 +31,9 @@ export async function createClientOrganization(
   const name = String(formData.get("name") ?? "").trim();
   const rawSlug = String(formData.get("slug") ?? "").trim();
   const adminName = String(formData.get("adminName") ?? "").trim();
-  const adminEmail = String(formData.get("adminEmail") ?? "").trim().toLowerCase();
+  const adminEmail = String(formData.get("adminEmail") ?? "")
+    .trim()
+    .toLowerCase();
   const password = String(formData.get("password") ?? "");
   const plan = String(formData.get("plan") ?? "pro");
   const validMonths = Number(
@@ -142,7 +144,9 @@ export async function updateOrganizationSettings(
   const orgId = String(formData.get("orgId") ?? "").trim();
   const name = String(formData.get("name") ?? "").trim();
   const plan = String(formData.get("plan") ?? "pro");
-  const subscriptionStatus = String(formData.get("subscriptionStatus") ?? "active");
+  const subscriptionStatus = String(
+    formData.get("subscriptionStatus") ?? "active",
+  );
   const validUntilInput = String(formData.get("validUntil") ?? "");
 
   const aiAgent =
@@ -167,7 +171,9 @@ export async function updateOrganizationSettings(
       name,
       plan,
       subscriptionStatus,
-      ...(validUntilInput ? { validUntil: new Date(validUntilInput).toISOString() } : {}),
+      ...(validUntilInput
+        ? { validUntil: new Date(validUntilInput).toISOString() }
+        : {}),
       featureFlags: {
         ai_agent: aiAgent,
         unlimited_jobs: unlimitedJobs,

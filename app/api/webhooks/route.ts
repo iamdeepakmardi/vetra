@@ -11,13 +11,19 @@ export async function POST(req: NextRequest) {
     if (webhookSecret) {
       const headerSecret = req.headers.get("x-agency-webhook-secret");
       if (headerSecret !== webhookSecret) {
-        return NextResponse.json({ error: "Invalid webhook secret" }, { status: 401 });
+        return NextResponse.json(
+          { error: "Invalid webhook secret" },
+          { status: 401 },
+        );
       }
     }
 
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== "object") {
-      return NextResponse.json({ error: "Invalid JSON payload" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Invalid JSON payload" },
+        { status: 400 },
+      );
     }
 
     const event = (body as { event?: string }).event || "unknown";
@@ -49,7 +55,9 @@ export async function POST(req: NextRequest) {
     }
   } catch (err) {
     console.error("[agency-webhook] Handler error:", err);
-    return NextResponse.json({ error: "Internal webhook error" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Internal webhook error" },
+      { status: 500 },
+    );
   }
 }
-

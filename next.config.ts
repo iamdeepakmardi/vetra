@@ -4,10 +4,7 @@ const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
   experimental: {
-    optimizePackageImports: [
-      "lucide-react",
-      "@base-ui/react",
-    ],
+    optimizePackageImports: ["lucide-react", "@base-ui/react"],
   },
 };
 

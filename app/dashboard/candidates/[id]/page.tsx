@@ -213,7 +213,7 @@ export default async function CandidatePage({
             </div>
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <LogInterviewModal
             candidateId={candidate._id}
             applications={ownedApplications.map((application) => ({
@@ -224,7 +224,9 @@ export default async function CandidatePage({
           <Button
             variant="outline"
             nativeButton={false}
-            render={<Link href={`/dashboard/candidates/${candidate._id}/edit`} />}
+            render={
+              <Link href={`/dashboard/candidates/${candidate._id}/edit`} />
+            }
           >
             Edit
           </Button>
@@ -291,7 +293,10 @@ export default async function CandidatePage({
                           applied {timeAgo(application.appliedAt)}
                           {application.offerAmount ? (
                             <>
-                              <span className="text-muted-foreground/50"> · </span>
+                              <span className="text-muted-foreground/50">
+                                {" "}
+                                ·{" "}
+                              </span>
                               <span className="text-stage-offer font-mono font-medium tabular-nums">
                                 {application.offerAmount}
                               </span>{" "}
@@ -352,7 +357,11 @@ export default async function CandidatePage({
             )}
           </Section>
 
-          <Section title="Interviews" count={interviews.length} className="mt-8">
+          <Section
+            title="Interviews"
+            count={interviews.length}
+            className="mt-8"
+          >
             {interviews.length === 0 ? (
               <p className="text-muted-foreground py-4 text-[13px]">
                 No interviews logged yet — the first debrief starts this
@@ -408,7 +417,6 @@ export default async function CandidatePage({
               </div>
             )}
           </Section>
-
         </div>
 
         {/* Details rail */}
@@ -439,7 +447,6 @@ export default async function CandidatePage({
               </span>
             </FieldRow>
           </Section>
-
         </div>
       </div>
     </div>

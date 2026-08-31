@@ -22,7 +22,7 @@ One rule above all: **color means something.**
 ## Patterns
 
 - **Page header**: back link (optional) → `font-display text-2xl font-bold tracking-tight` title + inline status badge → one-line muted description → actions aligned right. Every dashboard page uses this shape.
-- **Forms are pages, not modals.** Entity creation lives at `…/new` routes: max-w-2xl form column, grouped fields with clear labels, helper text under complex fields, sticky-feeling footer with `Cancel` (link back) + primary submit. Big textareas (CV, description) get `min-h-48` and monospace-off. Only *pickers* and the chat sheet may overlay.
+- **Forms are pages, not modals.** Entity creation lives at `…/new` routes: max-w-2xl form column, grouped fields with clear labels, helper text under complex fields, sticky-feeling footer with `Cancel` (link back) + primary submit. Big textareas (CV, description) get `min-h-48` and monospace-off. Only _pickers_ and the chat sheet may overlay.
 - **Empty states**: dashed border card, one sentence inviting the action, primary button. Never a bare "No data".
 - **Tables**: header row `text-xs uppercase tracking-wider text-muted-foreground`; row hover `hover:bg-muted/50`; the row's primary cell is a medium-weight link.
 - **AI surfaces**: violet accents — `bg-ai text-ai-foreground` for the Ask Vetra button and primary AI CTAs, `bg-ai-soft` tints for receipts/badges, `border-ai/30` for upsell cards. Tool receipts stay `font-mono text-xs`.
@@ -49,6 +49,7 @@ Sources: Linear/Stripe/Vercel/Attio teardowns, Attio+Linear DESIGN.md, Mobbin sc
 **Landing**: display type = large + LIGHT + tight (semibold max, tracking −0.02/−0.03em) — never extrabold shouting. One accent per viewport. No gradient text, no aurora blobs (ring hairlines + one faint radial only), no italic-serif accent words, no stat banners. Real-product visuals only. Copy: headlines ≤6 words, subheads ≤22 words, sections ≤40 words.
 
 **App surfaces (dashboard)** — the crafted-ATS spec:
+
 - NO display font in-app; page titles 16–20px font-semibold tracking-tight in a compact single-row header. No mono uppercase eyebrows in-app; mono is only for numbers/dates/ids at 11–12px muted.
 - Type scale: 13–14px body in tables/lists/cards; column headers 11–12px medium muted; tabular-nums on all aligned numbers.
 - Density: rows 36–44px (py-2 to py-2.5), buttons h-8 (size="sm") in-app, controls radius 4–6px, cards 8px.

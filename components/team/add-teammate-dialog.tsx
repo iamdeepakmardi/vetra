@@ -34,7 +34,9 @@ export function AddTeammateDialog({ isAtLimit }: { isAtLimit: boolean }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button disabled={isAtLimit} size="sm" className="gap-1.5" />}>
+      <DialogTrigger
+        render={<Button disabled={isAtLimit} size="sm" className="gap-1.5" />}
+      >
         <UserPlus className="size-3.5" /> Add Teammate
       </DialogTrigger>
 

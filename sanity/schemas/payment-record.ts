@@ -37,7 +37,10 @@ export const paymentRecord = defineType({
       options: {
         list: [
           { title: "UPI (Google Pay / PhonePe / Paytm / BHIM)", value: "upi" },
-          { title: "Direct Bank Transfer (NEFT / IMPS)", value: "bank_transfer" },
+          {
+            title: "Direct Bank Transfer (NEFT / IMPS)",
+            value: "bank_transfer",
+          },
           { title: "Wire / International", value: "wire" },
           { title: "Cash / Direct", value: "cash" },
         ],

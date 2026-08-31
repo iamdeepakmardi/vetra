@@ -11,12 +11,16 @@ export async function createTeamMember(
   const { orgId, org } = await requireOrg();
 
   const name = String(formData.get("name") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const email = String(formData.get("email") ?? "")
+    .trim()
+    .toLowerCase();
   const password = String(formData.get("password") ?? "");
 
   if (!name) return { error: "Name is required" };
-  if (!email || !email.includes("@")) return { error: "Valid email is required" };
-  if (!password || password.length < 6) return { error: "Password must be at least 6 characters" };
+  if (!email || !email.includes("@"))
+    return { error: "Valid email is required" };
+  if (!password || password.length < 6)
+    return { error: "Password must be at least 6 characters" };
 
   // Check seat count
   const maxSeats = org?.quotas?.maxSeats || 5;

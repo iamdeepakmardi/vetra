@@ -72,7 +72,10 @@ export function RemoveApplicationButton({
           </>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md" onClick={(e) => e.stopPropagation()}>
+      <DialogContent
+        className="sm:max-w-md"
+        onClick={(e) => e.stopPropagation()}
+      >
         <DialogHeader>
           <DialogTitle>Remove from job pipeline</DialogTitle>
           <DialogDescription>
@@ -83,7 +86,8 @@ export function RemoveApplicationButton({
         </DialogHeader>
 
         <p className="text-xs text-muted-foreground py-2">
-          This will unlink the candidate from this job and remove any attached interview debriefs. The candidate profile itself will not be deleted.
+          This will unlink the candidate from this job and remove any attached
+          interview debriefs. The candidate profile itself will not be deleted.
         </p>
 
         {error && (

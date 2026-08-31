@@ -39,7 +39,9 @@ async function main() {
   console.log(`✅ Super Admin created:`);
   console.log(`   Email:    ${superAdminEmail}`);
   console.log(`   Password: ${superAdminPassword}`);
-  console.log(`   Subdomain URL: http://admin.localhost:3000 (or http://localhost:3000/admin)\n`);
+  console.log(
+    `   Subdomain URL: http://admin.localhost:3000 (or http://localhost:3000/admin)\n`,
+  );
 
   // 2. Ensure an initial Demo Client Organization exists
   const demoOrgId = "org_demo";

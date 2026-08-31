@@ -19,7 +19,9 @@ export default function AdminLoginPage() {
         setError(res.error);
       } else if (res?.success) {
         const isDirectAdmin = window.location.pathname.startsWith("/admin");
-        window.location.href = isDirectAdmin ? "/admin/organizations" : "/organizations";
+        window.location.href = isDirectAdmin
+          ? "/admin/organizations"
+          : "/organizations";
       }
     });
   };

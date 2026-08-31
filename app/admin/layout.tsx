@@ -17,13 +17,19 @@ export default async function AdminLayout({
 
   // If not logged in (e.g. on /login), render the clean auth container without sidebar
   if (!admin) {
-    return <div className="min-h-screen bg-background text-foreground">{children}</div>;
+    return (
+      <div className="min-h-screen bg-background text-foreground">
+        {children}
+      </div>
+    );
   }
 
   // Fetch counts for the Admin Sidebar badges
   const [orgCount, pendingPaymentsCount] = await Promise.all([
     readClient.fetch<number>(`count(*[_type == "organization"])`),
-    readClient.fetch<number>(`count(*[_type == "paymentRecord" && status == "pending"])`),
+    readClient.fetch<number>(
+      `count(*[_type == "paymentRecord" && status == "pending"])`,
+    ),
   ]);
 
   return (

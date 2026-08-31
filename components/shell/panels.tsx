@@ -120,7 +120,9 @@ export function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className={cn("bg-card overflow-hidden rounded-lg border", className)}>
+    <section
+      className={cn("bg-card overflow-hidden rounded-lg border", className)}
+    >
       <div className="flex items-center justify-between gap-3 border-b px-4 py-2.5">
         <div className="flex items-baseline gap-2">
           <h2 className="text-[13px] font-semibold">{title}</h2>
@@ -200,7 +202,7 @@ export function FieldRow({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex items-start gap-3 py-[7px] text-[13px]">
+    <div className="flex items-start gap-3 py-1.75 text-[13px]">
       <span className="text-muted-foreground w-28 shrink-0">{label}</span>
       <span className="min-w-0 flex-1">{children}</span>
     </div>

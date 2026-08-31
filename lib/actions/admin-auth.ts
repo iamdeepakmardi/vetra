@@ -8,8 +8,12 @@ import { setAdminSession, clearAdminSession } from "@/lib/auth/session";
 
 export type AdminLoginResult = { error?: string; success?: boolean };
 
-export async function adminLogin(formData: FormData): Promise<AdminLoginResult> {
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+export async function adminLogin(
+  formData: FormData,
+): Promise<AdminLoginResult> {
+  const email = String(formData.get("email") ?? "")
+    .trim()
+    .toLowerCase();
   const password = String(formData.get("password") ?? "");
 
   if (!email || !password) {
@@ -52,7 +56,7 @@ export async function adminLogout() {
   await clearAdminSession();
   const headerList = await headers();
   const host = headerList.get("host") || "";
-  const isAdminSubdomain = host.startsWith("admin.") || host.startsWith("admin-");
+  const isAdminSubdomain =
+    host.startsWith("admin.") || host.startsWith("admin-");
   redirect(isAdminSubdomain ? "/login" : "/admin/login");
 }
-

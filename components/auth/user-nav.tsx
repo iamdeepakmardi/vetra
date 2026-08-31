@@ -2,7 +2,7 @@
 
 import { clientLogout } from "@/lib/actions/auth";
 import { Button } from "@/components/ui/button";
-import { LogOut, User } from "lucide-react";
+import { LogOut } from "lucide-react";
 
 export function UserNav({
   user,
@@ -37,7 +37,10 @@ export function UserNav({
         </p>
       </div>
 
-      <form action={clientLogout} className="group-data-[collapsible=icon]:hidden">
+      <form
+        action={clientLogout}
+        className="group-data-[collapsible=icon]:hidden"
+      >
         <Button
           type="submit"
           variant="ghost"

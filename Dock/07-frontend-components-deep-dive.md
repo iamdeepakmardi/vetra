@@ -60,21 +60,28 @@ components/
 ## 3. Core Component Analysis
 
 ### 3.1 `KanbanBoard` & `KanbanCard` (`components/kanban/`)
+
 Implements the drag-and-drop recruitment floor powered by `@dnd-kit/core`.
 
 #### Features & State Management:
+
 - **`DndContext` Configuration**:
   - Uses `PointerSensor` with an activation constraint of 8px movement or 250ms press delay to prevent accidental drags when clicking candidate links.
   - Collision detection via `closestCorners`.
 - **Optimistic Mutation Logic**:
+
   ```typescript
   const revert = () =>
     setApplications((prev) =>
       prev.map((a) =>
         a._id === application._id
-          ? { ...a, stage: application.stage, stageUpdatedAt: application.stageUpdatedAt }
-          : a
-      )
+          ? {
+              ...a,
+              stage: application.stage,
+              stageUpdatedAt: application.stageUpdatedAt,
+            }
+          : a,
+      ),
     );
 
   // Optimistically move card
@@ -82,8 +89,8 @@ Implements the drag-and-drop recruitment floor powered by `@dnd-kit/core`.
     prev.map((a) =>
       a._id === application._id
         ? { ...a, stage: targetStage, stageUpdatedAt: new Date().toISOString() }
-        : a
-    )
+        : a,
+    ),
   );
 
   moveApplication(application._id, targetStage)
@@ -92,19 +99,22 @@ Implements the drag-and-drop recruitment floor powered by `@dnd-kit/core`.
     })
     .catch(revert);
   ```
+
 - **Stale Detection Flag**: If `daysSince(stageUpdatedAt) > 14`, the card displays a warning badge indicating the candidate is at risk of going cold.
 - **Offer Badge & Inline Dialog**: Candidates in the `offer` stage show an amber offer badge. Clicking it opens `RecordOfferDialog` directly from the board.
 
 ---
 
 ### 3.2 `AgentPanel` & `AgentDock` (`components/agent/`)
+
 The interactive interface for **Ask Vetra**.
 
 #### Architectural Highlights:
+
 - **Streaming Messages via `@ai-sdk/react`**: Utilizes `useChat()` with `DefaultChatTransport` connecting to `/api/agent`.
 - **Tool Receipts (`ReceiptChip`)**:
   When Ask Vetra calls tools (such as querying Sanity via GROQ), the component displays an expandable receipt chip:
-  - Collapsed: Plain-English summary (*"Searching your records"*).
+  - Collapsed: Plain-English summary (_"Searching your records"_).
   - Expanded: Syntax-highlighted GROQ query or tool payload for full recruiter transparency.
 - **Interactive Markdown Entity Pills**:
   The markdown renderer parses standard internal links (`/dashboard/candidates/<id>`, `/dashboard/jobs/<id>`, `/dashboard/companies/<id>`) and replaces them with inline avatar pills. Clicking an entity pill navigates the recruiter directly to the target profile.
@@ -115,17 +125,21 @@ The interactive interface for **Ask Vetra**.
 ---
 
 ### 3.3 `TodayQueue` & Peek Drawer (`components/today/today-queue.tsx`)
+
 Renders the recruiter's priority tasks:
+
 - **Card Buckets**: Groups applications into Overdue, Due Today, and Waiting.
 - **Slide-Out Peek Drawer**: Clicking a queue card opens a side drawer without unmounting the queue. It displays:
-  - Reason why the item was flagged (e.g. *"Stuck in screening for 16 days"*).
+  - Reason why the item was flagged (e.g. _"Stuck in screening for 16 days"_).
   - Interview timeline with debrief outcome badges (`pass` / `fail` / `pending`).
-  - Pre-computed prompt chips for Ask Vetra (*"Summarize interview notes"*, *"Draft rejection notice"*).
+  - Pre-computed prompt chips for Ask Vetra (_"Summarize interview notes"_, _"Draft rejection notice"_).
 
 ---
 
 ### 3.4 `CommandMenu` (`components/command-menu.tsx`)
+
 A global keyboard shortcut (`⌘K` or `Ctrl+K`) command palette built on `cmdk`:
+
 - Instant client-side fuzzy search across all candidates, open jobs, and client companies.
 - Quick navigation shortcuts to core CRM pages (`Today`, `Pipeline`, `Ledger`, `Billing`, `Team`).
 - Quick creation actions (`"Add candidate"`, `"Add job"`, `"Add company"`).
@@ -133,7 +147,9 @@ A global keyboard shortcut (`⌘K` or `Ctrl+K`) command palette built on `cmdk`:
 ---
 
 ### 3.5 `JobsGantt` (`components/jobs-gantt.tsx`)
+
 A high-performance, pure-CSS Gantt chart:
+
 - Computes the duration of every active recruitment search based on `job.createdAt` relative to `Date.now()`.
 - Calculates grid column spans dynamically to render horizontal duration bars.
 - Eliminates heavy third-party charting libraries, maintaining an ultra-light client bundle size.
@@ -141,5 +157,6 @@ A high-performance, pure-CSS Gantt chart:
 ---
 
 ### 3.6 Design Primitives (`components/initials-chip.tsx`, `components/stage-mix-bar.tsx`)
+
 - **`InitialsChip`**: Deterministically generates high-contrast pastel background colors from string hashes of candidate or client names, ensuring a candidate always has the same avatar color across tables, Kanban cards, and AI receipts.
 - **`StageMixBar`**: Renders a stacked horizontal micro-bar representing the exact proportion of candidates across pipeline stages (`applied`, `screening`, `interviewing`, `offer`).

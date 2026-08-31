@@ -48,7 +48,9 @@ export function EditInterviewDialog({
   initialOutcome?: string | null;
 }) {
   const [open, setOpen] = React.useState(false);
-  const [outcome, setOutcome] = React.useState<string>(initialOutcome ?? "pending");
+  const [outcome, setOutcome] = React.useState<string>(
+    initialOutcome ?? "pending",
+  );
   const [error, setError] = React.useState<string | null>(null);
   const [isPending, startTransition] = React.useTransition();
   const [isDeleting, setIsDeleting] = React.useState(false);
@@ -89,7 +91,8 @@ export function EditInterviewDialog({
   }
 
   function handleDelete() {
-    if (!confirm("Are you sure you want to delete this interview debrief?")) return;
+    if (!confirm("Are you sure you want to delete this interview debrief?"))
+      return;
     setIsDeleting(true);
     startTransition(async () => {
       const res = await deleteInterview(interviewId, candidateId);
@@ -215,7 +218,12 @@ export function EditInterviewDialog({
               >
                 Cancel
               </Button>
-              <Button type="submit" size="sm" disabled={isPending} className="text-xs h-8">
+              <Button
+                type="submit"
+                size="sm"
+                disabled={isPending}
+                className="text-xs h-8"
+              >
                 {isPending ? <Spinner className="size-3.5 mr-1" /> : null}
                 {isPending ? "Saving…" : "Save changes"}
               </Button>

@@ -87,92 +87,96 @@ export function CommandMenu({ entities }: { entities: CommandEntities }) {
         </kbd>
       </button>
 
-      <CommandDialog open={open} onOpenChange={setOpen} className="sm:max-w-2xl">
+      <CommandDialog
+        open={open}
+        onOpenChange={setOpen}
+        className="sm:max-w-2xl"
+      >
         <Command>
           <CommandInput placeholder="Search candidates, jobs, companies…" />
           <CommandList>
-          <CommandEmpty>No results.</CommandEmpty>
+            <CommandEmpty>No results.</CommandEmpty>
 
-          <CommandGroup heading="Candidates">
-            {entities.candidates.map((candidate) => (
-              <CommandItem
-                key={candidate._id}
-                value={`candidate ${candidate.name} ${candidate.headline ?? ""}`}
-                onSelect={() => go(`/dashboard/candidates/${candidate._id}`)}
-              >
-                <InitialsChip
-                  name={candidate.name}
-                  src={candidate.avatarUrl}
-                  size="sm"
-                />
-                <span className="shrink-0 font-medium">{candidate.name}</span>
-                {candidate.headline ? (
-                  <CommandShortcut className="min-w-0 shrink truncate pl-6 tracking-normal">
-                    {candidate.headline}
-                  </CommandShortcut>
-                ) : null}
-              </CommandItem>
-            ))}
-          </CommandGroup>
+            <CommandGroup heading="Candidates">
+              {entities.candidates.map((candidate) => (
+                <CommandItem
+                  key={candidate._id}
+                  value={`candidate ${candidate.name} ${candidate.headline ?? ""}`}
+                  onSelect={() => go(`/dashboard/candidates/${candidate._id}`)}
+                >
+                  <InitialsChip
+                    name={candidate.name}
+                    src={candidate.avatarUrl}
+                    size="sm"
+                  />
+                  <span className="shrink-0 font-medium">{candidate.name}</span>
+                  {candidate.headline ? (
+                    <CommandShortcut className="min-w-0 shrink truncate pl-6 tracking-normal">
+                      {candidate.headline}
+                    </CommandShortcut>
+                  ) : null}
+                </CommandItem>
+              ))}
+            </CommandGroup>
 
-          <CommandGroup heading="Jobs">
-            {entities.jobs.map((job) => (
-              <CommandItem
-                key={job._id}
-                value={`job ${job.title} ${job.companyName ?? ""}`}
-                onSelect={() => go(`/dashboard/jobs/${job._id}`)}
-              >
-                <Briefcase className="text-muted-foreground size-4 shrink-0" />
-                <span className="shrink-0 font-medium">{job.title}</span>
-                {job.companyName ? (
-                  <CommandShortcut className="min-w-0 shrink truncate pl-6 tracking-normal">
-                    {job.companyName}
-                  </CommandShortcut>
-                ) : null}
-              </CommandItem>
-            ))}
-          </CommandGroup>
+            <CommandGroup heading="Jobs">
+              {entities.jobs.map((job) => (
+                <CommandItem
+                  key={job._id}
+                  value={`job ${job.title} ${job.companyName ?? ""}`}
+                  onSelect={() => go(`/dashboard/jobs/${job._id}`)}
+                >
+                  <Briefcase className="text-muted-foreground size-4 shrink-0" />
+                  <span className="shrink-0 font-medium">{job.title}</span>
+                  {job.companyName ? (
+                    <CommandShortcut className="min-w-0 shrink truncate pl-6 tracking-normal">
+                      {job.companyName}
+                    </CommandShortcut>
+                  ) : null}
+                </CommandItem>
+              ))}
+            </CommandGroup>
 
-          <CommandGroup heading="Companies">
-            {entities.companies.map((company) => (
-              <CommandItem
-                key={company._id}
-                value={`company ${company.name}`}
-                onSelect={() => go(`/dashboard/companies/${company._id}`)}
-              >
-                <Building2 className="text-muted-foreground size-4" />
-                <span className="truncate">{company.name}</span>
-              </CommandItem>
-            ))}
-          </CommandGroup>
+            <CommandGroup heading="Companies">
+              {entities.companies.map((company) => (
+                <CommandItem
+                  key={company._id}
+                  value={`company ${company.name}`}
+                  onSelect={() => go(`/dashboard/companies/${company._id}`)}
+                >
+                  <Building2 className="text-muted-foreground size-4" />
+                  <span className="truncate">{company.name}</span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
 
-          <CommandSeparator />
+            <CommandSeparator />
 
-          <CommandGroup heading="Go to">
-            {NAV.map((item) => (
-              <CommandItem
-                key={item.href}
-                value={`go ${item.label}`}
-                onSelect={() => go(item.href)}
-              >
-                <item.icon className="text-muted-foreground size-4" />
-                {item.label}
-              </CommandItem>
-            ))}
-          </CommandGroup>
+            <CommandGroup heading="Go to">
+              {NAV.map((item) => (
+                <CommandItem
+                  key={item.href}
+                  value={`go ${item.label}`}
+                  onSelect={() => go(item.href)}
+                >
+                  <item.icon className="text-muted-foreground size-4" />
+                  {item.label}
+                </CommandItem>
+              ))}
+            </CommandGroup>
 
-          <CommandGroup heading="Create">
-            {CREATE.map((item) => (
-              <CommandItem
-                key={item.href}
-                value={`create ${item.label}`}
-                onSelect={() => go(item.href)}
-              >
-                <Plus className="text-muted-foreground size-4" />
-                {item.label}
-              </CommandItem>
-            ))}
-          </CommandGroup>
+            <CommandGroup heading="Create">
+              {CREATE.map((item) => (
+                <CommandItem
+                  key={item.href}
+                  value={`create ${item.label}`}
+                  onSelect={() => go(item.href)}
+                >
+                  <Plus className="text-muted-foreground size-4" />
+                  {item.label}
+                </CommandItem>
+              ))}
+            </CommandGroup>
           </CommandList>
         </Command>
       </CommandDialog>

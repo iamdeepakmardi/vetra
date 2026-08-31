@@ -45,11 +45,15 @@ function isStale(application: { stageUpdatedAt: string }) {
 export default async function PipelinePage({
   searchParams,
 }: {
-  searchParams: Promise<{ view?: string | string[]; company?: string | string[] }>;
+  searchParams: Promise<{
+    view?: string | string[];
+    company?: string | string[];
+  }>;
 }) {
   const { orgId } = await requireOrg();
   const params = await searchParams;
-  const view = (Array.isArray(params.view) ? params.view[0] : params.view) ?? "";
+  const view =
+    (Array.isArray(params.view) ? params.view[0] : params.view) ?? "";
   const company =
     (Array.isArray(params.company) ? params.company[0] : params.company) ?? "";
 

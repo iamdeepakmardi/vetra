@@ -216,19 +216,35 @@ body {
 
 /* ── Landing motion + texture ── */
 @keyframes vetra-marquee {
-  to { transform: translateX(-50%); }
+  to {
+    transform: translateX(-50%);
+  }
 }
 .animate-marquee {
   animation: vetra-marquee 36s linear infinite;
 }
 @keyframes vetra-fade-up {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
-.fade-up { animation: vetra-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.fade-up-2 { animation-delay: 0.12s; }
-.fade-up-3 { animation-delay: 0.24s; }
-.fade-up-4 { animation-delay: 0.38s; }
+.fade-up {
+  animation: vetra-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.fade-up-2 {
+  animation-delay: 0.12s;
+}
+.fade-up-3 {
+  animation-delay: 0.24s;
+}
+.fade-up-4 {
+  animation-delay: 0.38s;
+}
 .grain::before {
   content: "";
   position: absolute;
@@ -238,45 +254,94 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee { animation: none; }
-  .fade-up, .fade-up-2, .fade-up-3, .fade-up-4 { animation: none; opacity: 1; transform: none; }
+  .animate-marquee {
+    animation: none;
+  }
+  .fade-up,
+  .fade-up-2,
+  .fade-up-3,
+  .fade-up-4 {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* aurora drift */
 @keyframes vetra-drift {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(-4%, 3%, 0) scale(1.08); }
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-4%, 3%, 0) scale(1.08);
+  }
 }
-.animate-drift { animation: vetra-drift 14s ease-in-out infinite; }
-.animate-drift-slow { animation: vetra-drift 22s ease-in-out infinite reverse; }
+.animate-drift {
+  animation: vetra-drift 14s ease-in-out infinite;
+}
+.animate-drift-slow {
+  animation: vetra-drift 22s ease-in-out infinite reverse;
+}
 @media (prefers-reduced-motion: reduce) {
-  .animate-drift, .animate-drift-slow { animation: none; }
+  .animate-drift,
+  .animate-drift-slow {
+    animation: none;
+  }
 }
 
 /* floating proof chips */
 @keyframes vetra-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
 }
-.animate-float { animation: vetra-float 6s ease-in-out infinite; }
-.animate-float-delay { animation: vetra-float 7s ease-in-out 1.2s infinite; }
+.animate-float {
+  animation: vetra-float 6s ease-in-out infinite;
+}
+.animate-float-delay {
+  animation: vetra-float 7s ease-in-out 1.2s infinite;
+}
 @media (prefers-reduced-motion: reduce) {
-  .animate-float, .animate-float-delay { animation: none; }
+  .animate-float,
+  .animate-float-delay {
+    animation: none;
+  }
 }
 
 /* Ask Vetra dock (Ask Widget design) */
 @keyframes vetra-sweep {
-  0% { opacity: 0; transform: translateX(-60%); }
-  40% { opacity: 0.9; }
-  100% { opacity: 0; transform: translateX(60%); }
+  0% {
+    opacity: 0;
+    transform: translateX(-60%);
+  }
+  40% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(60%);
+  }
 }
-.animate-vetra-sweep { animation: vetra-sweep 1.8s ease-in-out infinite; }
+.animate-vetra-sweep {
+  animation: vetra-sweep 1.8s ease-in-out infinite;
+}
 @media (prefers-reduced-motion: reduce) {
-  .animate-vetra-sweep { animation: none; }
+  .animate-vetra-sweep {
+    animation: none;
+  }
 }
 
 /* Ask Vetra expanded: the dock becomes a right sidebar and the app shifts in */
-[data-slot="sidebar-inset"] { transition: margin-right 300ms ease; }
+[data-slot="sidebar-inset"] {
+  transition: margin-right 300ms ease;
+}
 @media (min-width: 768px) {
-  body[data-vetra-expanded] [data-slot="sidebar-inset"] { margin-right: 428px; }
+  body[data-vetra-expanded] [data-slot="sidebar-inset"] {
+    margin-right: 428px;
+  }
 }

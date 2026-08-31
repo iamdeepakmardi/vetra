@@ -110,10 +110,10 @@ export async function recordOffer(
   const current = await readClient.fetch<{
     stage: Stage;
     offerSentAt: string | null;
-  } | null>(
-    `*[_id == $id && orgId == $orgId][0]{ stage, offerSentAt }`,
-    { id: applicationId, orgId },
-  );
+  } | null>(`*[_id == $id && orgId == $orgId][0]{ stage, offerSentAt }`, {
+    id: applicationId,
+    orgId,
+  });
   if (!current) return { error: "Application not found." };
 
   const now = new Date().toISOString();
@@ -181,4 +181,3 @@ export async function deleteApplication(
   }
   return { ok: true };
 }
-

@@ -197,7 +197,7 @@ export function KanbanBoard({
       >
         <div
           className={cn(
-            "grid flex-1 auto-rows-fr grid-cols-2 gap-3 overflow-hidden pb-2 md:grid-cols-3",
+            "flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-3 pb-4 sm:pb-2 sm:grid sm:auto-rows-fr sm:grid-cols-2 md:grid-cols-3",
             lanes.length <= 4 ? "lg:grid-cols-4" : "lg:grid-cols-6",
           )}
         >
@@ -235,10 +235,13 @@ function KanbanColumn({
   readOnly: boolean;
   onOpen: (application: BoardApplication) => void;
 }) {
-  const { setNodeRef, isOver } = useDroppable({ id: stage, disabled: readOnly });
+  const { setNodeRef, isOver } = useDroppable({
+    id: stage,
+    disabled: readOnly,
+  });
 
   return (
-    <div className="flex min-w-0 flex-col gap-2">
+    <div className="flex w-[82vw] max-w-[320px] shrink-0 snap-start flex-col gap-2 sm:w-auto sm:max-w-none sm:shrink sm:min-w-0 sm:snap-align-none">
       <div className="flex items-center justify-between px-1">
         <StagePill stage={stage} />
         <span className="text-muted-foreground/80 font-mono text-[11px] font-medium tabular-nums">

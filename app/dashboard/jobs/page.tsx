@@ -51,9 +51,12 @@ export default async function JobsPage({
 }) {
   const { orgId } = await requireOrg();
   const params = await searchParams;
-  const status = (Array.isArray(params.status) ? params.status[0] : params.status) ?? "";
-  const company = (Array.isArray(params.company) ? params.company[0] : params.company) ?? "";
-  const view = (Array.isArray(params.view) ? params.view[0] : params.view) ?? "grid";
+  const status =
+    (Array.isArray(params.status) ? params.status[0] : params.status) ?? "";
+  const company =
+    (Array.isArray(params.company) ? params.company[0] : params.company) ?? "";
+  const view =
+    (Array.isArray(params.view) ? params.view[0] : params.view) ?? "grid";
 
   const allJobs = await readClient.fetch<JobCard[]>(JOBS_QUERY, { orgId });
 
@@ -159,10 +162,7 @@ export default async function JobsPage({
                 )}
               >
                 <div className="flex items-center gap-2.5">
-                  <InitialsChip
-                    name={job.companyName ?? job.title}
-                    size="sm"
-                  />
+                  <InitialsChip name={job.companyName ?? job.title} size="sm" />
                   <h2 className="min-w-0 flex-1 truncate text-[13px] leading-snug font-semibold">
                     <Link
                       href={`/dashboard/jobs/${job._id}`}

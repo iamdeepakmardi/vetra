@@ -23,14 +23,17 @@ export async function approvePayment(
   if (!payment) return { error: "Payment record not found" };
 
   const orgDoc = orgDocId(payment.orgId);
-  const currentOrg = await readClient.fetch<{ validUntil?: string | null } | null>(
+  const currentOrg = await readClient.fetch<{
+    validUntil?: string | null;
+  } | null>(
     `*[_type == "organization" && (_id == $orgDoc || slug == $orgId)][0]{ validUntil }`,
     { orgDoc, orgId: payment.orgId },
   );
 
   const months = payment.billingMonths || 1;
   const baseDate =
-    currentOrg?.validUntil && new Date(currentOrg.validUntil).getTime() > Date.now()
+    currentOrg?.validUntil &&
+    new Date(currentOrg.validUntil).getTime() > Date.now()
       ? new Date(currentOrg.validUntil)
       : new Date();
 
@@ -123,9 +126,9 @@ export async function recordManualPayment(formData: FormData) {
 /**
  * Client submission of UPI reference number (UTR)
  */
-export async function submitClientPayment(formData: FormData): Promise<
-  { ok: true } | { error: string }
-> {
+export async function submitClientPayment(
+  formData: FormData,
+): Promise<{ ok: true } | { error: string }> {
   const { orgId } = await requireOrg();
   const utrNumber = String(formData.get("utrNumber") ?? "").trim();
   const amount = Number(formData.get("amount") ?? 0);
@@ -133,7 +136,9 @@ export async function submitClientPayment(formData: FormData): Promise<
   const submittedBy = String(formData.get("submittedBy") ?? "").trim();
 
   if (!utrNumber || utrNumber.length < 6) {
-    return { error: "Please enter a valid 12-digit UPI reference / UTR number." };
+    return {
+      error: "Please enter a valid 12-digit UPI reference / UTR number.",
+    };
   }
   if (!amount || amount <= 0) {
     return { error: "Please specify the payment amount." };

@@ -24,7 +24,7 @@ const google = createGoogleGenerativeAI({
 export async function POST(req: Request) {
   let userId: string | null = null;
   let orgId: string | null = null;
-  let has: ((p: { feature?: string; plan?: string }) => boolean) = () => false;
+  let has: (p: { feature?: string; plan?: string }) => boolean = () => false;
 
   try {
     const orgData = await requireOrg();

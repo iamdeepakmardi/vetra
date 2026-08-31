@@ -8,18 +8,18 @@ This documentation serves both as an **exhaustive architectural reference** for 
 
 ## 📚 Documentation Index
 
-| Chapter | Document | Focus Area |
-| :--- | :--- | :--- |
-| **00** | [System Overview & Architecture](file:///Users/deepakmardi/dev/CRM-Recruitment-app-sanity-context-mcp-clerk-billing-auth/Dock/01-system-overview-and-architecture.md) | High-level system design, Next.js 16 + React 19, Sanity Content Lake, and Cloudflare deployment. |
-| **01** | [Database & Content Lake Schemas](file:///Users/deepakmardi/dev/CRM-Recruitment-app-sanity-context-mcp-clerk-billing-auth/Dock/02-database-and-content-lake-schemas.md) | In-depth breakdown of all 9 Sanity schemas (`candidate`, `job`, `application`, `interview`, `company`, `organization`, `user`, `paymentRecord`, `stages`). |
-| **02** | [Authentication, Tenancy & Security](file:///Users/deepakmardi/dev/CRM-Recruitment-app-sanity-context-mcp-clerk-billing-auth/Dock/03-authentication-tenancy-and-security.md) | JWT auth via Jose, dual cookie architecture, subdomain routing (`admin.*`), and database-level tenancy barriers (`requireOrg`, `assertOwned`). |
-| **03** | [Backend Server Actions & API Routes](file:///Users/deepakmardi/dev/CRM-Recruitment-app-sanity-context-mcp-clerk-billing-auth/Dock/04-backend-server-actions-and-apis.md) | Code-level documentation of all 11 Server Action files, mutation lifecycles, and API endpoints (`/api/agent`, `/api/webhooks`, etc.). |
-| **04** | [AI Copilot & Sanity Context MCP](file:///Users/deepakmardi/dev/CRM-Recruitment-app-sanity-context-mcp-clerk-billing-auth/Dock/05-ai-copilot-and-mcp-engine.md) | Ask Vetra architecture, Google Gemini integration via Vercel AI SDK, dynamic MCP URL generation, system prompt guardrails, and action tools. |
-| **05** | [Frontend Pages & Routing](file:///Users/deepakmardi/dev/CRM-Recruitment-app-sanity-context-mcp-clerk-billing-auth/Dock/06-frontend-pages-and-user-interfaces.md) | Walkthrough of every page route in `app/`: Today triage queue, Kanban floor, Client Ledger, Candidate 360, Roles Gantt, and Admin console. |
-| **06** | [Frontend Components Deep-Dive](file:///Users/deepakmardi/dev/CRM-Recruitment-app-sanity-context-mcp-clerk-billing-auth/Dock/07-frontend-components-deep-dive.md) | Component-by-component analysis: `@dnd-kit` Kanban board, Agent Dock/Panel, Today Peek Drawer, Command Menu (⌘K), and UI primitives. |
-| **07** | [Recruitment Agency Playbook](file:///Users/deepakmardi/dev/CRM-Recruitment-app-sanity-context-mcp-clerk-billing-auth/Dock/08-recruitment-agency-playbook-and-workflows.md) | End-to-end operational guide: Daily recruiter routine, candidate sourcing, client account management, interview logging, and closing offers. |
-| **08** | [Super Admin & Billing Operations](file:///Users/deepakmardi/dev/CRM-Recruitment-app-sanity-context-mcp-clerk-billing-auth/Dock/09-super-admin-and-billing-operations.md) | Agency onboarding, custom seat/job quotas, Direct UPI & bank transfer verification, UTR approvals, and admin impersonation. |
-| **09** | [Product & Technical Suggestions](file:///Users/deepakmardi/dev/CRM-Recruitment-app-sanity-context-mcp-clerk-billing-auth/Dock/10-suggestions-and-improvements.md) | Prioritized recommendations for future development: Resume parsing, email/calendar sync, analytics, and security enhancements. |
+| Chapter | Document                                                                                                                                                                     | Focus Area                                                                                                                                                 |
+| :------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **00**  | [System Overview & Architecture](file:///Users/deepakmardi/dev/CRM-Recruitment-app-sanity-context-mcp-clerk-billing-auth/Dock/01-system-overview-and-architecture.md)        | High-level system design, Next.js 16 + React 19, Sanity Content Lake, and Cloudflare deployment.                                                           |
+| **01**  | [Database & Content Lake Schemas](file:///Users/deepakmardi/dev/CRM-Recruitment-app-sanity-context-mcp-clerk-billing-auth/Dock/02-database-and-content-lake-schemas.md)      | In-depth breakdown of all 9 Sanity schemas (`candidate`, `job`, `application`, `interview`, `company`, `organization`, `user`, `paymentRecord`, `stages`). |
+| **02**  | [Authentication, Tenancy & Security](file:///Users/deepakmardi/dev/CRM-Recruitment-app-sanity-context-mcp-clerk-billing-auth/Dock/03-authentication-tenancy-and-security.md) | JWT auth via Jose, dual cookie architecture, subdomain routing (`admin.*`), and database-level tenancy barriers (`requireOrg`, `assertOwned`).             |
+| **03**  | [Backend Server Actions & API Routes](file:///Users/deepakmardi/dev/CRM-Recruitment-app-sanity-context-mcp-clerk-billing-auth/Dock/04-backend-server-actions-and-apis.md)    | Code-level documentation of all 11 Server Action files, mutation lifecycles, and API endpoints (`/api/agent`, `/api/webhooks`, etc.).                      |
+| **04**  | [AI Copilot & Sanity Context MCP](file:///Users/deepakmardi/dev/CRM-Recruitment-app-sanity-context-mcp-clerk-billing-auth/Dock/05-ai-copilot-and-mcp-engine.md)              | Ask Vetra architecture, Google Gemini integration via Vercel AI SDK, dynamic MCP URL generation, system prompt guardrails, and action tools.               |
+| **05**  | [Frontend Pages & Routing](file:///Users/deepakmardi/dev/CRM-Recruitment-app-sanity-context-mcp-clerk-billing-auth/Dock/06-frontend-pages-and-user-interfaces.md)            | Walkthrough of every page route in `app/`: Today triage queue, Kanban floor, Client Ledger, Candidate 360, Roles Gantt, and Admin console.                 |
+| **06**  | [Frontend Components Deep-Dive](file:///Users/deepakmardi/dev/CRM-Recruitment-app-sanity-context-mcp-clerk-billing-auth/Dock/07-frontend-components-deep-dive.md)            | Component-by-component analysis: `@dnd-kit` Kanban board, Agent Dock/Panel, Today Peek Drawer, Command Menu (⌘K), and UI primitives.                       |
+| **07**  | [Recruitment Agency Playbook](file:///Users/deepakmardi/dev/CRM-Recruitment-app-sanity-context-mcp-clerk-billing-auth/Dock/08-recruitment-agency-playbook-and-workflows.md)  | End-to-end operational guide: Daily recruiter routine, candidate sourcing, client account management, interview logging, and closing offers.               |
+| **08**  | [Super Admin & Billing Operations](file:///Users/deepakmardi/dev/CRM-Recruitment-app-sanity-context-mcp-clerk-billing-auth/Dock/09-super-admin-and-billing-operations.md)    | Agency onboarding, custom seat/job quotas, Direct UPI & bank transfer verification, UTR approvals, and admin impersonation.                                |
+| **09**  | [Product & Technical Suggestions](file:///Users/deepakmardi/dev/CRM-Recruitment-app-sanity-context-mcp-clerk-billing-auth/Dock/10-suggestions-and-improvements.md)           | Prioritized recommendations for future development: Resume parsing, email/calendar sync, analytics, and security enhancements.                             |
 
 ---
 
@@ -38,12 +38,14 @@ This documentation serves both as an **exhaustive architectural reference** for 
 ## 🚀 Quick Start for Developers
 
 ### Prerequisites
+
 - Node.js 20+
 - pnpm (`corepack enable pnpm`)
 - Sanity Project ID & API Tokens (Read & Write permissions)
 - Google Gemini API Key
 
 ### Environment Setup
+
 Create a `.env.local` file at the project root with the following variables:
 
 ```bash
@@ -66,6 +68,7 @@ AGENCY_WEBHOOK_SECRET="whsec_..."
 ```
 
 ### Running Locally
+
 ```bash
 # Install dependencies
 pnpm install
@@ -76,4 +79,5 @@ pnpm seed
 # Start the development server
 pnpm dev
 ```
+
 The client workspace will be accessible at `http://localhost:3000` and the super admin console at `http://admin.localhost:3000` (or `http://localhost:3000/admin`).

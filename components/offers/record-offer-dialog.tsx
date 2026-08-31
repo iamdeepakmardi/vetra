@@ -69,9 +69,14 @@ export function RecordOfferDialog({
           </Button>
         }
       />
-      <DialogContent className="sm:max-w-md" onClick={(e) => e.stopPropagation()}>
+      <DialogContent
+        className="sm:max-w-md"
+        onClick={(e) => e.stopPropagation()}
+      >
         <DialogHeader>
-          <DialogTitle>{editing ? "Edit the offer" : "Record the offer"}</DialogTitle>
+          <DialogTitle>
+            {editing ? "Edit the offer" : "Record the offer"}
+          </DialogTitle>
           <DialogDescription>
             {editing
               ? `Update the offer out to ${candidateName}.`

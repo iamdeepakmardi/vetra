@@ -146,7 +146,7 @@ export default async function AdminOrganizationsPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-left text-xs whitespace-nowrap">
               <thead className="bg-muted/50 text-muted-foreground uppercase font-mono tracking-wider border-b text-[10px]">
                 <tr>
                   <th className="py-3 px-4">Workspace / Client</th>

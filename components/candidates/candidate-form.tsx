@@ -92,7 +92,8 @@ export function CandidateForm({
       if ("error" in result && result.error) {
         setError({
           message: result.error,
-          limitReached: "limitReached" in result && Boolean(result.limitReached),
+          limitReached:
+            "limitReached" in result && Boolean(result.limitReached),
         });
         return;
       }

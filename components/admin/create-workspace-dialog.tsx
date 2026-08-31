@@ -60,7 +60,9 @@ export function CreateWorkspaceDialog() {
     if (!createdInfo) return;
     const clientUrl =
       typeof window !== "undefined"
-        ? window.location.origin.replace(/^http:\/\/admin\./, "http://").replace(/^https:\/\/admin\./, "https://")
+        ? window.location.origin
+            .replace(/^http:\/\/admin\./, "http://")
+            .replace(/^https:\/\/admin\./, "https://")
         : "";
     const text = `🎉 Your Vetra CRM Workspace is Ready!\n\nPortal: ${clientUrl}/sign-in\nEmail: ${createdInfo.email}\nPassword: ${createdInfo.password}\n\nPlease login and bookmark your dashboard!`;
     navigator.clipboard.writeText(text);
@@ -70,14 +72,23 @@ export function CreateWorkspaceDialog() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button size="sm" className="bg-[#131120] text-white hover:bg-[#201d33] dark:bg-white dark:text-black font-medium text-xs gap-1.5 h-8" />}>
+      <DialogTrigger
+        render={
+          <Button
+            size="sm"
+            className="bg-[#131120] text-white hover:bg-[#201d33] dark:bg-white dark:text-black font-medium text-xs gap-1.5 h-8"
+          />
+        }
+      >
         <Plus className="size-3.5" /> Provision Client Workspace
       </DialogTrigger>
 
       <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-lg font-semibold tracking-tight">
-            {createdInfo ? "Workspace Created Successfully!" : "Provision Client Agency Workspace"}
+            {createdInfo
+              ? "Workspace Created Successfully!"
+              : "Provision Client Agency Workspace"}
           </DialogTitle>
           <DialogDescription className="text-muted-foreground text-xs">
             {createdInfo
@@ -96,15 +107,19 @@ export function CreateWorkspaceDialog() {
                 <p>
                   <span className="text-muted-foreground">Login URL:</span>{" "}
                   {typeof window !== "undefined"
-                    ? window.location.origin.replace(/^http:\/\/admin\./, "http://").replace(/^https:\/\/admin\./, "https://")
+                    ? window.location.origin
+                        .replace(/^http:\/\/admin\./, "http://")
+                        .replace(/^https:\/\/admin\./, "https://")
                     : ""}
                   /sign-in
                 </p>
                 <p>
-                  <span className="text-muted-foreground">Email:</span> {createdInfo.email}
+                  <span className="text-muted-foreground">Email:</span>{" "}
+                  {createdInfo.email}
                 </p>
                 <p>
-                  <span className="text-muted-foreground">Password:</span> {createdInfo.password}
+                  <span className="text-muted-foreground">Password:</span>{" "}
+                  {createdInfo.password}
                 </p>
               </div>
             </div>
@@ -113,8 +128,14 @@ export function CreateWorkspaceDialog() {
               onClick={copyCredentials}
               className="w-full bg-[#131120] text-white hover:bg-[#201d33] dark:bg-white dark:text-black font-medium text-xs h-9 gap-2"
             >
-              {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-              {copied ? "Copied to Clipboard!" : "Copy Welcome Message & Credentials"}
+              {copied ? (
+                <Check className="size-3.5" />
+              ) : (
+                <Copy className="size-3.5" />
+              )}
+              {copied
+                ? "Copied to Clipboard!"
+                : "Copy Welcome Message & Credentials"}
             </Button>
 
             <Button
@@ -139,7 +160,9 @@ export function CreateWorkspaceDialog() {
             {/* Org Details */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="text-xs font-medium">Client Agency Name *</Label>
+                <Label className="text-xs font-medium">
+                  Client Agency Name *
+                </Label>
                 <Input
                   name="name"
                   required
@@ -164,7 +187,9 @@ export function CreateWorkspaceDialog() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="text-xs font-medium">Subscription Duration</Label>
+                <Label className="text-xs font-medium">
+                  Subscription Duration
+                </Label>
                 <select
                   name="validMonths"
                   defaultValue="12"
@@ -220,7 +245,9 @@ export function CreateWorkspaceDialog() {
 
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
-                  <Label className="text-xs font-medium">Initial Password</Label>
+                  <Label className="text-xs font-medium">
+                    Initial Password
+                  </Label>
                   <button
                     type="button"
                     onClick={handleGeneratePassword}
@@ -292,7 +319,8 @@ export function CreateWorkspaceDialog() {
               >
                 {isPending ? (
                   <>
-                    <Loader2 className="size-3.5 animate-spin" /> Provisioning...
+                    <Loader2 className="size-3.5 animate-spin" />{" "}
+                    Provisioning...
                   </>
                 ) : (
                   "Create Workspace & Account"

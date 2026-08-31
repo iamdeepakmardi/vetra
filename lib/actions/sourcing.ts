@@ -74,15 +74,15 @@ export async function sourceCandidates(
 
       matches = scored.slice(0, 8).map(({ _score, ...candidate }) => ({
         ...candidate,
-        pct:
-          spread > 0
-            ? Math.round(35 + 60 * ((_score - min) / spread))
-            : 75,
+        pct: spread > 0 ? Math.round(35 + 60 * ((_score - min) / spread)) : 75,
       }));
       return { matches };
     }
   } catch (err) {
-    console.warn("Semantic embeddings scoring unavailable, using keyword fallback:", err);
+    console.warn(
+      "Semantic embeddings scoring unavailable, using keyword fallback:",
+      err,
+    );
   }
 
   // Graceful fallback: text/keyword and skill-based matching
@@ -108,7 +108,8 @@ export async function sourceCandidates(
 
   const scoredFallback = candidates.map((cand) => {
     let score = 0;
-    const textToMatch = `${cand.name} ${cand.headline || ""} ${(cand.skills || []).join(" ")} ${cand.cvText || ""}`.toLowerCase();
+    const textToMatch =
+      `${cand.name} ${cand.headline || ""} ${(cand.skills || []).join(" ")} ${cand.cvText || ""}`.toLowerCase();
     for (const kw of keywords) {
       if (textToMatch.includes(kw)) score += 1;
     }
@@ -133,7 +134,10 @@ export async function sourceCandidates(
     headline: c.headline,
     avatarUrl: c.avatarUrl,
     skills: c.skills,
-    pct: Math.min(96, Math.max(55, Math.round(60 + (c.score / maxScore) * 35 - i * 2))),
+    pct: Math.min(
+      96,
+      Math.max(55, Math.round(60 + (c.score / maxScore) * 35 - i * 2)),
+    ),
   }));
 
   return { matches };

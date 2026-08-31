@@ -85,7 +85,9 @@ export function DirectUpiBilling({
   };
 
   const daysLeft = validUntil
-    ? Math.ceil((new Date(validUntil).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+    ? Math.ceil(
+        (new Date(validUntil).getTime() - Date.now()) / (1000 * 60 * 60 * 24),
+      )
     : null;
 
   return (
@@ -97,7 +99,10 @@ export function DirectUpiBilling({
             <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
               Current Plan
             </span>
-            <Badge variant="outline" className="uppercase font-mono text-[10px]">
+            <Badge
+              variant="outline"
+              className="uppercase font-mono text-[10px]"
+            >
               {plan}
             </Badge>
           </div>
@@ -117,7 +122,13 @@ export function DirectUpiBilling({
                   })}
                 </span>
                 {daysLeft !== null && (
-                  <span className={daysLeft <= 5 ? "text-rose-500 font-semibold" : "text-emerald-600 dark:text-emerald-400"}>
+                  <span
+                    className={
+                      daysLeft <= 5
+                        ? "text-rose-500 font-semibold"
+                        : "text-emerald-600 dark:text-emerald-400"
+                    }
+                  >
                     ({daysLeft > 0 ? `${daysLeft} days remaining` : "Expired"})
                   </span>
                 )}
@@ -150,7 +161,8 @@ export function DirectUpiBilling({
               <QrCode className="size-4 text-primary" /> Agency Direct Payment
             </h3>
             <p className="text-xs text-muted-foreground mt-1">
-              Pay directly via any UPI App (GPay, PhonePe, Paytm) or NEFT/IMPS bank transfer.
+              Pay directly via any UPI App (GPay, PhonePe, Paytm) or NEFT/IMPS
+              bank transfer.
             </p>
           </div>
 
@@ -165,11 +177,17 @@ export function DirectUpiBilling({
                 onClick={() => copy(upiId, "vpa")}
                 className="text-xs text-primary hover:underline flex items-center gap-1 font-medium"
               >
-                {copiedVpa ? <Check className="size-3 text-emerald-500" /> : <Copy className="size-3" />}
+                {copiedVpa ? (
+                  <Check className="size-3 text-emerald-500" />
+                ) : (
+                  <Copy className="size-3" />
+                )}
                 {copiedVpa ? "Copied" : "Copy VPA"}
               </button>
             </div>
-            <p className="font-mono text-sm font-bold text-foreground select-all">{upiId}</p>
+            <p className="font-mono text-sm font-bold text-foreground select-all">
+              {upiId}
+            </p>
           </div>
 
           {/* Bank Transfer Details */}
@@ -178,36 +196,48 @@ export function DirectUpiBilling({
               <Building className="size-3.5" /> Bank Transfer (NEFT / IMPS)
             </p>
 
-            <div className="space-y-1.5 font-mono text-[12px] bg-muted/30 p-3 rounded border">
-              <div className="flex justify-between">
+            <div className="space-y-2 font-mono text-[12px] bg-muted/30 p-3 rounded border">
+              <div className="flex flex-wrap justify-between gap-1">
                 <span className="text-muted-foreground">Account Name:</span>
-                <span className="font-medium text-foreground">{bankDetails.accountName}</span>
+                <span className="font-medium text-foreground">
+                  {bankDetails.accountName}
+                </span>
               </div>
-              <div className="flex justify-between items-center">
+              <div className="flex flex-wrap justify-between items-center gap-1">
                 <span className="text-muted-foreground">Account Number:</span>
                 <button
                   type="button"
                   onClick={() => copy(bankDetails.accountNumber, "account")}
-                  className="font-semibold text-foreground hover:underline flex items-center gap-1"
+                  className="font-semibold text-foreground hover:underline flex items-center gap-1 break-all"
                 >
                   {bankDetails.accountNumber}
-                  {copiedAccount ? <Check className="size-2.5 text-emerald-500" /> : <Copy className="size-2.5 opacity-60" />}
+                  {copiedAccount ? (
+                    <Check className="size-2.5 text-emerald-500 shrink-0" />
+                  ) : (
+                    <Copy className="size-2.5 opacity-60 shrink-0" />
+                  )}
                 </button>
               </div>
-              <div className="flex justify-between items-center">
+              <div className="flex flex-wrap justify-between items-center gap-1">
                 <span className="text-muted-foreground">IFSC Code:</span>
                 <button
                   type="button"
                   onClick={() => copy(bankDetails.ifsc, "ifsc")}
-                  className="font-semibold text-foreground hover:underline flex items-center gap-1"
+                  className="font-semibold text-foreground hover:underline flex items-center gap-1 break-all"
                 >
                   {bankDetails.ifsc}
-                  {copiedIfsc ? <Check className="size-2.5 text-emerald-500" /> : <Copy className="size-2.5 opacity-60" />}
+                  {copiedIfsc ? (
+                    <Check className="size-2.5 text-emerald-500 shrink-0" />
+                  ) : (
+                    <Copy className="size-2.5 opacity-60 shrink-0" />
+                  )}
                 </button>
               </div>
-              <div className="flex justify-between">
+              <div className="flex flex-wrap justify-between gap-1">
                 <span className="text-muted-foreground">Bank:</span>
-                <span className="font-medium text-foreground">{bankDetails.bank}</span>
+                <span className="font-medium text-foreground">
+                  {bankDetails.bank}
+                </span>
               </div>
             </div>
           </div>
@@ -217,10 +247,12 @@ export function DirectUpiBilling({
         <div className="rounded-xl border bg-card p-6 space-y-4">
           <div>
             <h3 className="font-semibold text-base flex items-center gap-2">
-              <Send className="size-4 text-primary" /> Submit UPI Reference (UTR)
+              <Send className="size-4 text-primary" /> Submit UPI Reference
+              (UTR)
             </h3>
             <p className="text-xs text-muted-foreground mt-1">
-              Once paid, enter your 12-digit transaction number for verification and renewal.
+              Once paid, enter your 12-digit transaction number for verification
+              and renewal.
             </p>
           </div>
 
@@ -228,7 +260,8 @@ export function DirectUpiBilling({
             <div className="p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs space-y-1 text-center">
               <p className="font-semibold">UTR Submitted Successfully!</p>
               <p className="text-[11px] opacity-80">
-                Our agency team will verify the transaction and update your workspace within a few hours.
+                Our agency team will verify the transaction and update your
+                workspace within a few hours.
               </p>
             </div>
           ) : null}
@@ -286,14 +319,19 @@ export function DirectUpiBilling({
               />
             </div>
 
-            <Button type="submit" disabled={isPending} className="w-full mt-2 gap-2 text-xs">
+            <Button
+              type="submit"
+              disabled={isPending}
+              className="w-full mt-2 gap-2 text-xs"
+            >
               {isPending ? (
                 <>
                   <Loader2 className="size-3.5 animate-spin" /> Submitting...
                 </>
               ) : (
                 <>
-                  <Send className="size-3.5" /> Submit UTR for Instant Verification
+                  <Send className="size-3.5" /> Submit UTR for Instant
+                  Verification
                 </>
               )}
             </Button>
@@ -304,8 +342,12 @@ export function DirectUpiBilling({
       {/* Payment Submissions Ledger */}
       <div className="rounded-xl border bg-card overflow-hidden">
         <div className="px-5 py-3 border-b flex items-center justify-between">
-          <h3 className="text-sm font-semibold">Payment History & Submissions</h3>
-          <span className="text-xs text-muted-foreground font-mono">{payments.length} entries</span>
+          <h3 className="text-sm font-semibold">
+            Payment History & Submissions
+          </h3>
+          <span className="text-xs text-muted-foreground font-mono">
+            {payments.length} entries
+          </span>
         </div>
 
         {payments.length === 0 ? (
@@ -327,11 +369,15 @@ export function DirectUpiBilling({
               <tbody className="divide-y">
                 {payments.map((p) => (
                   <tr key={p._id} className="hover:bg-muted/30">
-                    <td className="py-3 px-4 font-mono font-medium">{p.utrNumber || "Direct"}</td>
+                    <td className="py-3 px-4 font-mono font-medium">
+                      {p.utrNumber || "Direct"}
+                    </td>
                     <td className="py-3 px-4 font-mono font-semibold">
                       ₹{p.amount?.toLocaleString("en-IN")}
                     </td>
-                    <td className="py-3 px-4">{p.billingMonths || 1} Month(s)</td>
+                    <td className="py-3 px-4">
+                      {p.billingMonths || 1} Month(s)
+                    </td>
                     <td className="py-3 px-4">
                       <Badge
                         className={
@@ -350,7 +396,9 @@ export function DirectUpiBilling({
                       </Badge>
                     </td>
                     <td className="py-3 px-4 text-muted-foreground font-mono text-[11px]">
-                      {p.submittedAt ? new Date(p.submittedAt).toLocaleDateString() : "-"}
+                      {p.submittedAt
+                        ? new Date(p.submittedAt).toLocaleDateString()
+                        : "-"}
                     </td>
                   </tr>
                 ))}

@@ -165,8 +165,12 @@ export function AdminSidebar({
               {adminName.charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0">
-              <p className="truncate text-xs font-semibold leading-tight">{adminName}</p>
-              <p className="text-muted-foreground truncate text-[10px]">{adminEmail}</p>
+              <p className="truncate text-xs font-semibold leading-tight">
+                {adminName}
+              </p>
+              <p className="text-muted-foreground truncate text-[10px]">
+                {adminEmail}
+              </p>
             </div>
           </div>
           <form action={adminLogout}>

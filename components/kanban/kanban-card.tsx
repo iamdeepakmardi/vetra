@@ -172,10 +172,7 @@ export function KanbanCard({
           offerable ? (
             // The card is both a drag handle and a click-to-open target, so the
             // dialog's own events must not reach either.
-            <div
-              data-card-action
-              onPointerDown={(e) => e.stopPropagation()}
-            >
+            <div data-card-action onPointerDown={(e) => e.stopPropagation()}>
               <RecordOfferDialog
                 applicationId={application._id}
                 candidateName={application.candidateName ?? "this candidate"}

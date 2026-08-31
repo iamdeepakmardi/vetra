@@ -65,7 +65,10 @@ export const job = defineType({
   preview: {
     select: { title: "title", subtitle: "status", company: "company.name" },
     prepare({ title, subtitle, company }) {
-      return { title, subtitle: [company, subtitle].filter(Boolean).join(" · ") };
+      return {
+        title,
+        subtitle: [company, subtitle].filter(Boolean).join(" · "),
+      };
     },
   },
 });

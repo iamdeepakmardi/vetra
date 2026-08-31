@@ -58,7 +58,10 @@ export async function initialContextFor(orgId: string): Promise<string> {
       return value;
     }
   } catch (err) {
-    console.warn("Could not fetch remote initial context from Sanity MCP:", err);
+    console.warn(
+      "Could not fetch remote initial context from Sanity MCP:",
+      err,
+    );
   }
 
   const fallbackContext = `## Available Document Types in this Agency Workspace (${orgId}):

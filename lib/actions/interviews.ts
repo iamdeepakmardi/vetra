@@ -137,4 +137,3 @@ export async function deleteInterview(
   revalidatePath("/dashboard", "layout");
   return { ok: true };
 }
-

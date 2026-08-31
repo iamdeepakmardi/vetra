@@ -1,6 +1,9 @@
 import { requireOrg } from "@/lib/tenant";
 import { readClient } from "@/lib/sanity/client";
-import { DirectUpiBilling, type PaymentHistoryItem } from "@/components/billing/direct-upi-billing";
+import {
+  DirectUpiBilling,
+  type PaymentHistoryItem,
+} from "@/components/billing/direct-upi-billing";
 import { PageHeader } from "@/components/shell/panels";
 
 export default async function BillingPage() {

@@ -3,7 +3,8 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 
 const SECRET_KEY = new TextEncoder().encode(
-  process.env.SESSION_SECRET || "vetra-agency-super-secure-secret-key-32-chars-min",
+  process.env.SESSION_SECRET ||
+    "vetra-agency-super-secure-secret-key-32-chars-min",
 );
 
 import { SESSION_COOKIE_NAME, ADMIN_SESSION_COOKIE_NAME } from "./constants";

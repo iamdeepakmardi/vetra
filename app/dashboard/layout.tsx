@@ -56,7 +56,8 @@ export default async function DashboardLayout({
   // "Needs a word": clients whose most recent pipeline movement is going quiet.
   const lastTouch = new Map<string, { name: string; days: number }>();
   for (const touch of rail.touches) {
-    if (!touch.companyId || !touch.companyName || !touch.stageUpdatedAt) continue;
+    if (!touch.companyId || !touch.companyName || !touch.stageUpdatedAt)
+      continue;
     const days = Math.max(
       0,
       Math.floor(
@@ -120,7 +121,7 @@ export default async function DashboardLayout({
             Vetra<span className="text-ai">.</span>
           </Link>
         </div>
-        <main className="flex min-w-0 flex-1 flex-col px-5 pb-24 lg:px-8">
+        <main className="flex min-w-0 flex-1 flex-col px-3 sm:px-5 pb-24 lg:px-8">
           <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col">
             {children}
           </div>

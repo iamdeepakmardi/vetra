@@ -39,8 +39,8 @@ export default async function NewCandidatePage() {
             CVs say it in other words.
           </p>
           <p className="text-muted-foreground mt-2 text-[13px] leading-relaxed">
-            Paste the whole thing. Skills and headlines help humans skim; the
-            CV text is what gets this candidate found again.
+            Paste the whole thing. Skills and headlines help humans skim; the CV
+            text is what gets this candidate found again.
           </p>
         </aside>
       </div>

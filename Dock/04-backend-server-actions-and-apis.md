@@ -38,13 +38,17 @@ lib/actions/
 Manages the core lifecycle of candidates moving through the agency's hiring pipeline.
 
 #### `moveApplication(id: string, stage: Stage)`
+
 Moves a candidate application to a new stage (e.g., `screening` → `interviewing`).
+
 - **Authorization**: Calls `requireOrg()` and `assertOwned(id, orgId)` to ensure the application belongs to the calling agency.
 - **Cache Optimization**: Deliberately does **not** call `revalidatePath()`. The Kanban board updates state optimistically in the client via `@dnd-kit/core`; a server revalidation mid-drag would cause jarring UI layout jumps.
 - **Timestamp Tracking**: Updates `stageUpdatedAt: new Date().toISOString()`. This timestamp drives the 14-day stale detection algorithm.
 
 #### `createApplication(jobId: string, candidateId: string)`
+
 Enters a candidate into a job requisition at the `"applied"` stage.
+
 - **Preconditions**:
   1. Validates that both `jobId` and `candidateId` belong to the agency via `Promise.all([assertOwned(jobId, orgId), assertOwned(candidateId, orgId)])`.
   2. Executes a duplicate check query:
@@ -54,9 +58,11 @@ Enters a candidate into a job requisition at the `"applied"` stage.
 - **Mutation**: Creates an `application` document with `stage: "applied"`. Calls `revalidatePath("/dashboard/jobs/[id]")` and `revalidatePath("/dashboard/pipeline")`.
 
 #### `recordOffer(applicationId: string, { amount, note }: RecordOfferInput)`
+
 Records commercial offer terms. If the candidate was previously in `applied`, `screening`, or `interviewing`, it automatically moves their stage to `"offer"` and records `offerSentAt`.
 
 #### `removeApplication(id: string)`
+
 Removes an application reference from a job pipeline while preserving the candidate's core profile in the talent pool.
 
 ---
@@ -66,19 +72,26 @@ Removes an application reference from a job pipeline while preserving the candid
 Handles recruiter interactions with the agency's talent pool.
 
 #### `createCandidate(input: CreateCandidateInput)`
+
 Creates a candidate document in Sanity.
+
 - **Plan Enforcement**:
   ```typescript
   if (!has({ feature: "unlimited_candidates" })) {
     const count = await countCandidates(orgId);
-    if (count >= FREE_CANDIDATE_LIMIT) { // 25 candidates
-      return { error: "Free plan is limited to 25 candidates — upgrade for unlimited.", limitReached: true };
+    if (count >= FREE_CANDIDATE_LIMIT) {
+      // 25 candidates
+      return {
+        error: "Free plan is limited to 25 candidates — upgrade for unlimited.",
+        limitReached: true,
+      };
     }
   }
   ```
 - **Fields Persisted**: Full name, email, headline, skills array, candidate source, and the raw text `cvText` (crucial for semantic search).
 
 #### `archiveCandidate(id: string)` & `unarchiveCandidate(id: string)`
+
 Soft-deletes a candidate by toggling `archived: true`. Archived candidates do not appear in talent searches or job board pickers, but past placement records and interview debriefs remain intact.
 
 ---
@@ -88,19 +101,26 @@ Soft-deletes a candidate by toggling `archived: true`. Archived candidates do no
 Manages client job openings and requisitions.
 
 #### `createJob(formData: FormData)`
+
 Opens a new recruitment search.
+
 - **Quota Validation**: Verifies that the agency has not exceeded its job cap:
   ```typescript
   if (!has({ feature: "unlimited_jobs" })) {
     const count = await countJobs(orgId);
-    if (count >= FREE_JOB_LIMIT) { // 1 job
-      return { error: "Free plan is limited to 1 job — upgrade to Pro for unlimited.", limitReached: true };
+    if (count >= FREE_JOB_LIMIT) {
+      // 1 job
+      return {
+        error: "Free plan is limited to 1 job — upgrade to Pro for unlimited.",
+        limitReached: true,
+      };
     }
   }
   ```
 - **Referential Integrity**: Checks that the associated `companyId` exists and belongs to the agency.
 
 #### `closeJob(id: string)` & `reopenJob(id: string)`
+
 Toggles the job status between `"open"` and `"closed"`. Closing a job renders its Kanban board read-only to prevent unauthorized moves while preserving audit history.
 
 ---
@@ -110,8 +130,9 @@ Toggles the job status between `"open"` and `"closed"`. Closing a job renders it
 Logs structured debriefs and feedback against candidates.
 
 #### `createInterview(input: CreateInterviewInput)`
+
 - **Parameters**: `applicationId`, `roundName`, `interviewer`, `scheduledAt`, `feedbackText`, and `outcome` (`"pending"` | `"pass"` | `"fail"`).
-- **Semantic Impact**: The `feedbackText` field is indexed in Sanity embeddings. Debriefs entered here can immediately be queried by Ask Vetra (e.g., *"Summarize Henrik's feedback from the founder interview"*).
+- **Semantic Impact**: The `feedbackText` field is indexed in Sanity embeddings. Debriefs entered here can immediately be queried by Ask Vetra (e.g., _"Summarize Henrik's feedback from the founder interview"_).
 
 ---
 
@@ -120,6 +141,7 @@ Logs structured debriefs and feedback against candidates.
 Implements **one-click candidate sourcing** without requiring external vector databases or complex LLM extraction jobs.
 
 #### `sourceCandidates(jobId: string): Promise<SourceCandidatesResult>`
+
 1. **Entitlement Gate**: Checks `has({ feature: "ai_agent" })`. If false, returns `{ upgrade: true }`.
 2. **Context Compilation**: Reads the job's title, seniority, and brief description, combining them into a query string (`queryText`) truncated to 1,200 characters.
 3. **Hybrid Embeddings GROQ Query**:
@@ -135,6 +157,7 @@ Implements **one-click candidate sourcing** without requiring external vector da
    ```
 4. **Dynamic Contrast-Stretching**:
    Raw cosine similarity scores from text embeddings cluster in a narrow numerical band (typically 0.72 - 0.88). To provide an intuitive indicator for recruiters, Vetra performs contrast-stretching across the active pool:
+
    ```typescript
    const max = scored[0]._score;
    const min = scored[scored.length - 1]._score;
@@ -145,6 +168,7 @@ Implements **one-click candidate sourcing** without requiring external vector da
      pct: spread > 0 ? Math.round(35 + 60 * ((_score - min) / spread)) : 75,
    }));
    ```
+
 5. **Graceful Fallback**: If Sanity embeddings are unavailable or not configured, the action automatically falls back to an intelligent keyword and skill-scoring algorithm.
 
 ---
@@ -152,6 +176,7 @@ Implements **one-click candidate sourcing** without requiring external vector da
 ### 3.6 Team Actions (`lib/actions/team.ts`)
 
 #### `createTeamMember(formData: FormData)`
+
 - **Seat Limit Gate**: Compares current recruiter count against `org.quotas.maxSeats` (default 5 seats for Pro Desk, 20 for Scale).
 - **Credential Generation**: Hashes the provided initial password with `bcryptjs` and creates a `user` document with role `"client_member"` linked to the agency.
 
@@ -171,7 +196,9 @@ Implements **one-click candidate sourcing** without requiring external vector da
 ## 4. API Endpoints (`app/api/`)
 
 ### 4.1 AI Streaming Route: `POST /api/agent`
+
 Powers the **Ask Vetra** interactive copilot using the Vercel AI SDK and Google Gemini.
+
 - **Authentication**: Validates session via `requireOrg()`; confirms `has({ feature: "ai_agent" })`.
 - **MCP Client Binding**: Connects dynamically to the agency's org-scoped Sanity Context MCP URL (`orgScopedMcpUrl(orgId)`).
 - **Tool Suite**: Injects 8 server action write tools and 2 browser navigation tools.
@@ -179,10 +206,12 @@ Powers the **Ask Vetra** interactive copilot using the Vercel AI SDK and Google 
 - **Telemetry**: Integrates with `sanityInsightsIntegration()` to log agent query metrics to the Sanity Studio dashboard.
 
 ### 4.2 Impersonation Transfer: `GET /api/auth/impersonate`
+
 - **Query Parameter**: `?token=<JWT>`
 - **Validation**: Verifies token cryptographic signature using `SESSION_SECRET` and confirms `payload.role === "super_admin"`.
 - **Action**: Sets the `vetra_session` cookie with the target `orgId` and `impersonatedBy` metadata, then redirects to `/dashboard`.
 
 ### 4.3 External Webhook Ingestion: `POST /api/webhooks`
+
 - **Security**: Verifies optional `x-agency-webhook-secret` header against `process.env.AGENCY_WEBHOOK_SECRET`.
 - **Event Handling**: Ingests external bank transfer notifications, automated UPI settlement updates, or upstream data synchronization signals.

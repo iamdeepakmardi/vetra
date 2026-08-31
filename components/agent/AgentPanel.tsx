@@ -42,12 +42,14 @@ const KIND_LABELS = {
   candidates: "Candidate",
 } as const;
 
-
 /** "Do something" chips — asks that produce work, not just answers. */
 function actionsFor(pathname: string, entity: string | null): string[] {
   const detail = screenKind(pathname);
   if (detail === "companies" && entity) {
-    return [`Draft the ${entity} update`, `Chase the stalled candidates at ${entity}`];
+    return [
+      `Draft the ${entity} update`,
+      `Chase the stalled candidates at ${entity}`,
+    ];
   }
   if (detail === "jobs" && entity) {
     return [`Shortlist matches for ${entity} from our pool`];
@@ -171,7 +173,11 @@ const markdownComponents: Components = {
           href={target}
           className="bg-muted/50 hover:border-ai/30 hover:bg-ai-soft/50 hover:text-ai relative -my-0.5 inline-flex max-w-full items-center gap-1.5 rounded-full border py-px pr-2 pl-px align-middle text-[12px] font-medium no-underline transition-colors"
         >
-          <InitialsChip name={label || "•"} size="sm" className="size-[18px] text-[8px]" />
+          <InitialsChip
+            name={label || "•"}
+            size="sm"
+            className="size-4.5 text-[8px]"
+          />
           <span className="truncate">{children}</span>
         </Link>
       );
@@ -200,7 +206,9 @@ const markdownComponents: Components = {
     </th>
   ),
   td: ({ children }) => (
-    <td className="border-b px-2.5 py-1.5 align-top last:border-b">{children}</td>
+    <td className="border-b px-2.5 py-1.5 align-top last:border-b">
+      {children}
+    </td>
   ),
   tr: ({ children }) => <tr className="last:[&>td]:border-b-0">{children}</tr>,
 };
@@ -234,8 +242,13 @@ function friendlyToolLabel(name: string): string {
 function toolDetail(input: unknown): string | null {
   if (!input || typeof input !== "object") return null;
   const record = input as Record<string, unknown>;
-  const text = [record.query, record.queryText, record.text, record.path, record.name]
-    .find((value) => typeof value === "string") as string | undefined;
+  const text = [
+    record.query,
+    record.queryText,
+    record.text,
+    record.path,
+    record.name,
+  ].find((value) => typeof value === "string") as string | undefined;
   if (!text) return null;
   const types = [...text.matchAll(/_type\s*==\s*"(\w+)"/g)].map((m) => m[1]);
   if (types.length > 0) return [...new Set(types)].join(" + ");
@@ -290,7 +303,7 @@ function ToolReceipt({
       {state === "running" ? (
         <span
           aria-hidden
-          className="animate-vetra-sweep pointer-events-none absolute inset-y-0 left-1/4 w-1/2 bg-gradient-to-r from-transparent via-white/60 to-transparent"
+          className="animate-vetra-sweep pointer-events-none absolute inset-y-0 left-1/4 w-1/2 bg-linear-to-r from-transparent via-white/60 to-transparent"
         />
       ) : null}
     </div>
@@ -355,7 +368,11 @@ function AgentChat({
           addToolOutput({
             tool: "get_current_page",
             toolCallId: toolCall.toolCallId,
-            output: { pathname, jobId: jobId ?? null, candidateId: candidateId ?? null },
+            output: {
+              pathname,
+              jobId: jobId ?? null,
+              candidateId: candidateId ?? null,
+            },
           });
           return;
         }
@@ -452,7 +469,7 @@ function AgentChat({
           onClick={() => {
             if (!busy) setMessages([]);
           }}
-          className="text-muted-foreground hover:text-foreground absolute top-3.5 right-12 flex size-[26px] cursor-pointer items-center justify-center rounded-md transition-colors md:right-20"
+          className="text-muted-foreground hover:text-foreground absolute top-3.5 right-12 flex size-6.5 cursor-pointer items-center justify-center rounded-md transition-colors md:right-20"
           aria-label="New thread"
           title="New thread"
         >
@@ -543,7 +560,10 @@ function AgentChat({
                   </div>
                 );
               }
-              if (part.type === "dynamic-tool" || part.type.startsWith("tool-")) {
+              if (
+                part.type === "dynamic-tool" ||
+                part.type.startsWith("tool-")
+              ) {
                 const toolPart = part as {
                   type: string;
                   toolName?: string;
@@ -710,7 +730,7 @@ export function AgentPanel({ allowed }: { allowed: boolean }) {
         onClick={() => setOpen((current) => !current)}
         aria-expanded={open}
         className={cn(
-          "bg-ai text-ai-foreground hover:bg-ai/90 shadow-ai/40 fixed right-6 bottom-6 z-[60] h-12 rounded-full px-5 shadow-lg transition-transform hover:scale-[1.03]",
+          "bg-ai text-ai-foreground hover:bg-ai/90 shadow-ai/40 fixed right-6 bottom-6 z-60 h-12 rounded-full px-5 shadow-lg transition-transform hover:scale-[1.03]",
           open && expanded && "hidden",
         )}
       >
@@ -731,10 +751,10 @@ export function AgentPanel({ allowed }: { allowed: boolean }) {
           if (e.key === "Escape") setOpen(false);
         }}
         className={cn(
-          "bg-card fixed z-[60] flex flex-col overflow-hidden border shadow-2xl transition-all duration-300",
+          "bg-card fixed z-60 flex flex-col overflow-hidden border shadow-2xl transition-all duration-300",
           expanded
             ? "inset-y-0 right-0 h-dvh max-h-none w-[min(428px,100vw)] rounded-none border-y-0 border-r-0"
-            : "right-4 bottom-24 h-[600px] max-h-[calc(100dvh-8rem)] w-[min(420px,calc(100vw-2rem))] rounded-2xl sm:right-6",
+            : "right-4 bottom-24 h-150 max-h-[calc(100dvh-8rem)] w-[min(420px,calc(100vw-2rem))] rounded-2xl sm:right-6",
           open
             ? "translate-y-0 opacity-100"
             : "pointer-events-none translate-y-4 opacity-0",
@@ -742,11 +762,11 @@ export function AgentPanel({ allowed }: { allowed: boolean }) {
       >
         <div className="relative flex items-center justify-between gap-3 border-b px-4 py-3">
           <div className="flex items-center gap-2.5">
-            <span className="bg-ai-soft text-ai relative flex size-[26px] items-center justify-center rounded-md">
+            <span className="bg-ai-soft text-ai relative flex size-6.5 items-center justify-center rounded-md">
               {!chatStatus.busy ? (
                 <span
                   aria-hidden
-                  className="border-ai/40 absolute inset-0 animate-ping rounded-md border [animation-duration:2.6s]"
+                  className="border-ai/40 absolute inset-0 animate-ping rounded-md border animation-duration:2.6s"
                 />
               ) : null}
               <Sparkles className="size-3.5" />
@@ -760,7 +780,7 @@ export function AgentPanel({ allowed }: { allowed: boolean }) {
                     {[0, 150, 300].map((delay) => (
                       <span
                         key={delay}
-                        className="bg-ai size-[3px] animate-bounce rounded-full"
+                        className="bg-ai size-0.75 animate-bounce rounded-full"
                         style={{ animationDelay: `${delay}ms` }}
                       />
                     ))}
@@ -768,7 +788,7 @@ export function AgentPanel({ allowed }: { allowed: boolean }) {
                 </p>
               ) : (
                 <p className="text-muted-foreground flex items-center gap-1.5 text-[11.5px]">
-                  <span className="bg-ai size-[5px] animate-pulse rounded-full" />
+                  <span className="bg-ai size-1.25 animate-pulse rounded-full" />
                   {chatStatus.entity ?? "Reading this page"}
                 </p>
               )}
@@ -778,7 +798,9 @@ export function AgentPanel({ allowed }: { allowed: boolean }) {
             <Button
               variant="ghost"
               size="icon"
-              aria-label={expanded ? "Restore floating panel" : "Expand to sidebar"}
+              aria-label={
+                expanded ? "Restore floating panel" : "Expand to sidebar"
+              }
               title={expanded ? "Restore" : "Expand"}
               onClick={() => setExpanded((current) => !current)}
               className="hidden md:inline-flex"
@@ -801,7 +823,7 @@ export function AgentPanel({ allowed }: { allowed: boolean }) {
           {chatStatus.busy ? (
             <span
               aria-hidden
-              className="animate-vetra-sweep via-ai absolute right-0 -bottom-px left-0 h-px bg-gradient-to-r from-transparent to-transparent"
+              className="animate-vetra-sweep via-ai absolute right-0 -bottom-px left-0 h-px bg-linear-to-r from-transparent to-transparent"
             />
           ) : null}
         </div>
@@ -812,7 +834,9 @@ export function AgentPanel({ allowed }: { allowed: boolean }) {
             onStatus={setChatStatus}
           />
         ) : (
-          <div className="py-4"><UpgradeCard /></div>
+          <div className="py-4">
+            <UpgradeCard />
+          </div>
         )}
       </div>
     </>

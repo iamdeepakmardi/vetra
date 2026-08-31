@@ -12,7 +12,11 @@ const SCENES: Scene[] = [
     question: "Find me a React engineer with fintech experience",
     candidates: [
       { name: "Priya Raghavan", note: "6 years React · trading UIs", pct: 94 },
-      { name: "Nadia Hussain", note: "Senior React · challenger bank", pct: 88 },
+      {
+        name: "Nadia Hussain",
+        note: "Senior React · challenger bank",
+        pct: 88,
+      },
       { name: "Marcus Bell", note: "Contract React · payments", pct: 81 },
     ],
   },
@@ -138,10 +142,12 @@ export function HeroDemo() {
             <div
               key={`${sceneIndex}-${candidate.name}`}
               style={{
-                transitionDelay: showResults ? `${i * CARD_STAGGER_MS}ms` : "0ms",
+                transitionDelay: showResults
+                  ? `${i * CARD_STAGGER_MS}ms`
+                  : "0ms",
               }}
               className={cn(
-                "flex items-center gap-4 rounded-xl border p-3.5 transition-all duration-500",
+                "flex items-center gap-2.5 sm:gap-4 rounded-xl border p-2.5 sm:p-3.5 transition-all duration-500",
                 showResults
                   ? "translate-y-0 opacity-100"
                   : "translate-y-3 opacity-0",
@@ -152,7 +158,7 @@ export function HeroDemo() {
             >
               <span
                 className={cn(
-                  "flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-bold",
+                  "flex size-8 sm:size-10 shrink-0 items-center justify-center rounded-full text-xs sm:text-sm font-bold",
                   i === 0
                     ? "bg-[#EE5A0E] text-white"
                     : "bg-black/[0.06] text-black/60",
@@ -196,8 +202,7 @@ export function HeroDemo() {
       </div>
 
       <p className="relative mt-5 text-center text-sm text-[#231205]/55">
-        Every answer comes from CVs and interview notes your agency already
-        has.
+        Every answer comes from CVs and interview notes your agency already has.
       </p>
     </div>
   );

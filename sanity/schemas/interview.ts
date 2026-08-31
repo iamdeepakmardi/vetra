@@ -33,7 +33,11 @@ export const interview = defineType({
       description: "e.g. 'Recruiter screen', 'Technical interview', 'Final'",
       validation: (rule) => rule.required(),
     }),
-    defineField({ name: "scheduledAt", title: "Scheduled at", type: "datetime" }),
+    defineField({
+      name: "scheduledAt",
+      title: "Scheduled at",
+      type: "datetime",
+    }),
     defineField({ name: "interviewer", title: "Interviewer", type: "string" }),
     defineField({
       name: "feedbackText",

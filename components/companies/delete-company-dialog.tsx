@@ -61,7 +61,8 @@ export function DeleteCompanyDialog({
         <DialogHeader>
           <DialogTitle>Delete client company</DialogTitle>
           <DialogDescription>
-            Are you sure you want to delete {companyName}? This action cannot be undone.
+            Are you sure you want to delete {companyName}? This action cannot be
+            undone.
           </DialogDescription>
         </DialogHeader>
 
@@ -70,15 +71,20 @@ export function DeleteCompanyDialog({
             <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg flex items-start gap-2.5 text-xs text-amber-800 dark:text-amber-300">
               <AlertTriangle className="size-4 shrink-0 text-amber-600 mt-0.5" />
               <div>
-                <p className="font-semibold">Cannot delete company with active jobs</p>
+                <p className="font-semibold">
+                  Cannot delete company with active jobs
+                </p>
                 <p className="mt-0.5 text-muted-foreground">
-                  This company has {jobsCount} job role(s) linked to it. You must reassign or remove those jobs before deleting this client.
+                  This company has {jobsCount} job role(s) linked to it. You
+                  must reassign or remove those jobs before deleting this
+                  client.
                 </p>
               </div>
             </div>
           ) : (
             <p className="text-xs text-muted-foreground">
-              Deleting this company will remove it from the client ledger and command search.
+              Deleting this company will remove it from the client ledger and
+              command search.
             </p>
           )}
 

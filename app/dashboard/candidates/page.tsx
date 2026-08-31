@@ -99,8 +99,8 @@ export default async function CandidatesPage({
       />
 
       {/* ── Slim toolbar: search inline, count mono ── */}
-      <div className="mt-2 flex items-center justify-between gap-3 pb-2">
-        <form action="/dashboard/candidates" className="relative">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-3 pb-2">
+        <form action="/dashboard/candidates" className="relative flex-1 min-w-[140px] sm:flex-none">
           <Search
             className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2"
             aria-hidden="true"
@@ -111,10 +111,10 @@ export default async function CandidatesPage({
             defaultValue={q}
             placeholder="Search by name"
             aria-label="Search candidates by name"
-            className="h-8 w-40 pl-8 text-sm sm:w-64"
+            className="h-8 w-full sm:w-64 pl-8 text-sm"
           />
         </form>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <FilterSelect
             param="skill"
             options={topSkills}

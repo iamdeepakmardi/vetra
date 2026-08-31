@@ -5,6 +5,7 @@
 Security in Vetra is architected to guarantee strict multi-tenant isolation, tamper-proof session tokens, and zero possibility of cross-agency data leakage. In recruitment and staffing SaaS, ensuring that Agency A cannot view or infer the candidates, CVs, clients, or offer terms of Agency B is a mission-critical requirement.
 
 Vetra enforces security across four defensive layers:
+
 1. **Edge-Safe JWT Session Tokens**: Cryptographically signed tokens powered by `jose` and secured via `HttpOnly`, `SameSite=Lax`, encrypted cookies.
 2. **Subdomain-Aware Reverse Proxy Routing**: Next.js Edge `middleware.ts` routes incoming traffic based on subdomains (`admin.*` vs root domain), handling automatic route rewrites, redirects, and clean path enforcement.
 3. **The `requireOrg` & `assertOwned` Tenant Boundary**: Strict server-side verification ensuring that every mutation and query is pinned to the session's verified `orgId`.
@@ -17,14 +18,16 @@ Vetra enforces security across four defensive layers:
 Session management is implemented in pure TypeScript using the edge-compatible [`jose`](https://github.com/panva/jose) library and `bcryptjs`. This avoids native C++ binaries, enabling Vetra to run seamlessly on Cloudflare Workers, Vercel Edge, or Node.js.
 
 ### 2.1 Cookie Architecture & Constants (`lib/auth/constants.ts`)
+
 Vetra uses two separate cookie jars to isolate recruiter workspace sessions from super administrative sessions:
 
 ```typescript
-export const SESSION_COOKIE_NAME = "vetra_session";          // Agency Recruiter Workspace
+export const SESSION_COOKIE_NAME = "vetra_session"; // Agency Recruiter Workspace
 export const ADMIN_SESSION_COOKIE_NAME = "vetra_admin_session"; // Super Admin Console
 ```
 
 ### 2.2 Token Payloads & Signing (`lib/auth/session.ts`)
+
 Each token contains minimal, essential metadata:
 
 ```typescript
@@ -46,6 +49,7 @@ export type AdminSessionPayload = {
 ```
 
 #### Token Signing & Verification:
+
 - **Algorithm**: `HS256` HMAC with SHA-256 using `process.env.SESSION_SECRET`.
 - **Default Lifespan**: 7 days for standard user and admin sessions; 5 minutes for workspace impersonation transfer tokens.
 - **Cookie Security Flags**:
@@ -81,13 +85,16 @@ Next.js `middleware.ts` handles reverse-proxying and routing before requests rea
 ```
 
 ### 3.1 Admin Subdomain Mechanics (`admin.*`)
+
 When an agency admin accesses `admin.vetracrm.com` or `admin.localhost:3000`:
+
 1. **Zero `/admin` in the URL**: Clean URLs are enforced (`/login`, `/organizations`, `/payments`).
 2. **Auto-Stripping**: If an admin navigates to `/admin/payments`, the middleware issues a `307 Redirect` to `/payments`.
 3. **Internal Rewrite**: The middleware internally rewrites `/organizations` to the Next.js App Router handler at `/admin/organizations`.
 4. **Client Isolation**: If an admin visits `/dashboard` on the admin subdomain, the middleware immediately redirects them back to the main domain origin.
 
 ### 3.2 Main Domain Mechanics
+
 1. **Public Routes**: `/`, `/sign-in`, `/studio`, `/api/auth`, and `/api/webhooks` pass through without redirection.
 2. **Dashboard Protection**: Any visit to `/dashboard/*` without a valid `vetra_session` cookie triggers a redirect to `/sign-in?redirect=<pathname>`.
 3. **Auto-Redirect on Sign-In**: If an authenticated client visits `/sign-in`, they are forwarded directly to `/dashboard`.
@@ -97,9 +104,11 @@ When an agency admin accesses `admin.vetracrm.com` or `admin.localhost:3000`:
 ## 4. The Multi-Tenant Boundary: `requireOrg` & `assertOwned` (`lib/tenant.ts`)
 
 The central multi-tenancy rule in Vetra:
+
 > **The `orgId` ALWAYS comes from the verified server-side session — never from client-provided query parameters, form fields, or request bodies.**
 
 ### 4.1 `requireOrg()`: Guarding Server Actions & Pages
+
 Every Server Action and authenticated page calls `requireOrg()` at the very start:
 
 ```typescript
@@ -117,7 +126,8 @@ export async function requireOrg() {
   // Check subscription validity
   const isExpired =
     org?.subscriptionStatus === "expired" ||
-    (Boolean(org?.validUntil) && new Date(org!.validUntil!).getTime() < Date.now());
+    (Boolean(org?.validUntil) &&
+      new Date(org!.validUntil!).getTime() < Date.now());
 
   const has = ({ feature, plan, role: checkRole }: HasParams): boolean => {
     if (session.role === "super_admin") return true;
@@ -125,10 +135,14 @@ export async function requireOrg() {
 
     if (feature) {
       if (org?.featureFlags) {
-        return Boolean(org.featureFlags[feature as keyof typeof org.featureFlags] ?? false);
+        return Boolean(
+          org.featureFlags[feature as keyof typeof org.featureFlags] ?? false,
+        );
       }
       const planName = org?.plan || "pro";
-      return planName === "pro" || planName === "scale" || planName === "enterprise";
+      return (
+        planName === "pro" || planName === "scale" || planName === "enterprise"
+      );
     }
 
     if (plan) {
@@ -150,17 +164,25 @@ export async function requireOrg() {
 ```
 
 #### In-Memory Org Metadata Cache:
+
 To avoid hammering the Sanity Content Lake on every single server request, org metadata is cached in an in-memory `Map` with a 60-second TTL:
+
 ```typescript
-const orgCache = new Map<string, { data: OrgMetadata | null; fetchedAt: number }>();
+const orgCache = new Map<
+  string,
+  { data: OrgMetadata | null; fetchedAt: number }
+>();
 const CACHE_TTL_MS = 60 * 1000;
 ```
+
 Whenever an administrator updates subscription terms or feature flags via `admin-orgs.ts`, `clearOrgCache(orgId)` is called to immediately invalidate the cache.
 
 ### 4.2 `assertOwned()`: Write-Side Boundary
+
 Sanity document mutations (`patch`, `delete`) target document `_id` values directly. Because Sanity mutation commands do not take a WHERE filter, a malicious user could attempt to patch a candidate `_id` belonging to another agency.
 
 `assertOwned` acts as the critical gatekeeper before any mutation:
+
 ```typescript
 export async function assertOwned(id: string, orgId: string): Promise<string> {
   assertValidOrgId(orgId);
@@ -172,6 +194,7 @@ export async function assertOwned(id: string, orgId: string): Promise<string> {
   return hit;
 }
 ```
+
 If a document does not match both the `_id` and the session's `orgId`, execution terminates immediately with an error.
 
 ---

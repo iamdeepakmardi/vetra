@@ -27,7 +27,10 @@ export type OrgMetadata = {
  * Cache org metadata in memory for 60 seconds per instance to avoid
  * hammering Sanity on every single server request.
  */
-const orgCache = new Map<string, { data: OrgMetadata | null; fetchedAt: number }>();
+const orgCache = new Map<
+  string,
+  { data: OrgMetadata | null; fetchedAt: number }
+>();
 const CACHE_TTL_MS = 60 * 1000;
 
 export async function getCachedOrg(orgId: string): Promise<OrgMetadata | null> {
@@ -94,7 +97,8 @@ export async function requireOrg() {
   // Check subscription expiration or suspension (except for Super Admins)
   const isExpired =
     org?.subscriptionStatus === "expired" ||
-    (Boolean(org?.validUntil) && new Date(org!.validUntil!).getTime() < Date.now());
+    (Boolean(org?.validUntil) &&
+      new Date(org!.validUntil!).getTime() < Date.now());
 
   const has = ({ feature, plan, role: checkRole }: HasParams): boolean => {
     // Super admins always have full access
@@ -114,7 +118,11 @@ export async function requireOrg() {
       }
       // Default: if pro/scale plan, features are enabled
       const planName = org?.plan || "pro";
-      if (planName === "pro" || planName === "scale" || planName === "enterprise") {
+      if (
+        planName === "pro" ||
+        planName === "scale" ||
+        planName === "enterprise"
+      ) {
         return true;
       }
       return false;

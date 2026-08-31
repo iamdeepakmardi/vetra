@@ -44,7 +44,12 @@ export function AddToPipelineButton({
       {state === "failed" ? (
         <span className="text-destructive text-xs">Could not add</span>
       ) : null}
-      <Button size="sm" variant="outline" onClick={handleAdd} disabled={pending}>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={handleAdd}
+        disabled={pending}
+      >
         {pending ? <Spinner /> : null}
         {pending ? "Adding…" : "Add to pipeline"}
       </Button>

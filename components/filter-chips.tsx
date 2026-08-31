@@ -84,7 +84,9 @@ export function FilterSelect({
   return (
     <Select
       value={current ?? "__all"}
-      onValueChange={(value) => navigate(param, value === "__all" ? null : value)}
+      onValueChange={(value) =>
+        navigate(param, value === "__all" ? null : value)
+      }
       items={[{ value: "__all", label: placeholder }, ...options]}
     >
       <SelectTrigger

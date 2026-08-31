@@ -75,13 +75,16 @@ export function RejectPaymentDialog({
         <DialogHeader>
           <DialogTitle>Reject Payment Submission</DialogTitle>
           <DialogDescription>
-            Decline UTR #{utrNumber || "N/A"} (₹{amount.toLocaleString("en-IN")}) for {orgName}.
+            Decline UTR #{utrNumber || "N/A"} (₹{amount.toLocaleString("en-IN")}
+            ) for {orgName}.
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleReject} className="space-y-4 py-2">
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Select Standard Reason</Label>
+            <Label className="text-xs font-medium">
+              Select Standard Reason
+            </Label>
             <div className="space-y-1.5">
               {PRESET_REASONS.map((preset) => (
                 <label

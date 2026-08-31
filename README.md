@@ -14,7 +14,7 @@
 
 Vetra is a complete multi-tenant CRM for recruitment agencies — clients, roles,
 candidates, a drag-and-drop pipeline, interview debriefs, offers — with an AI
-copilot called **Ask Vetra** that genuinely knows every record in *your* agency
+copilot called **Ask Vetra** that genuinely knows every record in _your_ agency
 and nobody else's.
 
 Ask it _"Who gave strong system-design answers in interviews recently?"_ and it
@@ -27,7 +27,7 @@ level, to your authenticated agency workspace.
 
 > **Who is this for?**
 > Developers who want to see an AI agent wired into real structured content —
-> no RAG pipeline, no vector database, no sync job — *and* who need it to be
+> no RAG pipeline, no vector database, no sync job — _and_ who need it to be
 > safe in a **multi-tenant B2B product**, where "the AI answered from the wrong
 > customer's data" is a company-ending bug rather than a bad demo.
 
@@ -35,7 +35,7 @@ level, to your authenticated agency workspace.
 > Most Sanity Context examples are single-tenant: one dataset, one audience.
 > Vetra rebuilds the same pattern for SaaS. The Sanity Context MCP URL is
 > constructed **per request** with a GROQ filter pinned to the signed-in org,
-> the stored fallback filter denies everything, and the agent's *write* tools
+> the stored fallback filter denies everything, and the agent's _write_ tools
 > are thin wrappers around the exact same Server Actions the UI buttons call —
 > so there is exactly **one** enforcement path for permissions, plan limits and
 > business rules.
@@ -54,10 +54,10 @@ level, to your authenticated agency workspace.
 
 2️⃣ Join my new AI Community for FREE! 👉 **[https://www.papareact.com/ztoh-form](https://www.papareact.com/ztoh-form)**
 
-| Service | What it does in this build | Sign up |
-| --- | --- | --- |
-| **Sanity** | The entire datastore — clients, roles, candidates, applications, interviews — plus the embedded Studio and the Sanity Context MCP endpoint the agent queries | **[Create a free Sanity account →](https://sanity.io/get-started?coupon=sonny)** |
-| **Google Gemini** | Powers the Ask Vetra AI copilot and candidate sourcing | [Get an API key →](https://aistudio.google.com/) |
+| Service           | What it does in this build                                                                                                                                   | Sign up                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| **Sanity**        | The entire datastore — clients, roles, candidates, applications, interviews — plus the embedded Studio and the Sanity Context MCP endpoint the agent queries | **[Create a free Sanity account →](https://sanity.io/get-started?coupon=sonny)** |
+| **Google Gemini** | Powers the Ask Vetra AI copilot and candidate sourcing                                                                                                       | [Get an API key →](https://aistudio.google.com/)                                 |
 
 > 💡 There is no separate database. Sanity **is** the database — and because it
 > is, the same content the Studio edits is the content the AI queries, with no
@@ -79,7 +79,7 @@ guards as the UI.
 - Keep a **Ledger** of client relationships with a computed "promise" state
   (Going quiet · Needs an update · Offer chasing reply · On track)
 - Log interviews with written debriefs, record offers, archive candidates
-- Ask **Ask Vetra** anything about your pipeline — and tell it to *do* things
+- Ask **Ask Vetra** anything about your pipeline — and tell it to _do_ things
   ("move Priya to offer and log that her final round passed")
 - Press **Help source candidates** on a role and have your whole talent pool
   ranked against the brief by meaning, not keywords
@@ -114,7 +114,7 @@ guards as the UI.
 ### The CRM
 
 - 📥 **Today queue** — server-side triage rules bucket every application into
-  *Overdue*, *Due today* and *Waiting on someone else*, with a right rail of
+  _Overdue_, _Due today_ and _Waiting on someone else_, with a right rail of
   stage mix, conversion rates and clients who need a word
 - 🎯 **Pipeline kanban** — dnd-kit board with **optimistic** stage moves and
   per-card revert, across every client or scoped to one role
@@ -127,16 +127,16 @@ guards as the UI.
   candidate to Offer for you
 - ⌨️ **⌘K** command palette, **⌘I** quick-ask, **⌘B** sidebar
 
-| Today — the triage queue | Pipeline — cross-client kanban |
-| --- | --- |
+| Today — the triage queue              | Pipeline — cross-client kanban               |
+| ------------------------------------- | -------------------------------------------- |
 | ![Today queue](docs/assets/today.png) | ![Pipeline kanban](docs/assets/pipeline.png) |
 
-| Ledger — the client book | Roles — every live search |
-| --- | --- |
+| Ledger — the client book                                          | Roles — every live search            |
+| ----------------------------------------------------------------- | ------------------------------------ |
 | ![Ledger with a client expanded](docs/assets/ledger-expanded.png) | ![Roles grid](docs/assets/roles.png) |
 
-| Talent pool | The candidate record |
-| --- | --- |
+| Talent pool                                 | The candidate record                           |
+| ------------------------------------------- | ---------------------------------------------- |
 | ![Talent pool](docs/assets/talent-pool.png) | ![Candidate record](docs/assets/candidate.png) |
 
 ![Roles as a timeline — each search is a bar from the day it opened to today, tinted to match the client](docs/assets/roles-timeline.png)
@@ -163,23 +163,23 @@ guards as the UI.
   `[Name](/dashboard/candidates/<_id>)`, and the markdown renderer turns those
   into inline **entity pills** with avatars that navigate in-app
 - ✍️ **It can act** — 8 write tools (create client, open role, add to pipeline,
-  move stage, log interview, record status, archive…) that call the *same*
+  move stage, log interview, record status, archive…) that call the _same_
   Server Actions the UI buttons call
 - 🧭 **It knows where you are** — two browser-executed tools (`get_current_page`,
-  `navigate_to`) let it answer "is *this* candidate a fit?" and take you there
+  `navigate_to`) let it answer "is _this_ candidate a fit?" and take you there
 - 🪟 **Non-modal dock** — no backdrop, no focus trap, always mounted, so the
   thread survives closing and route changes; expands into a full-height sidebar
 
 ![The dock's empty state — suggestions that change with the page you're on, and violet "do something" chips](docs/assets/ask-vetra-empty.png)
 
-| The GROQ it wrote, expanded | The answer, with entity pills |
-| --- | --- |
+| The GROQ it wrote, expanded                                                               | The answer, with entity pills                                                          |
+| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | ![Expanded tool receipt showing the generated GROQ query](docs/assets/ask-vetra-groq.png) | ![The answer citing real candidates as inline pills](docs/assets/ask-vetra-answer.png) |
 
 ![Ask Vetra expanded to a sidebar — the app shifts over and stays fully usable](docs/assets/ask-vetra-expanded.png)
 
-| ⌘I quick-ask | ⌘K command palette |
-| --- | --- |
+| ⌘I quick-ask                                                                    | ⌘K command palette                               |
+| ------------------------------------------------------------------------------- | ------------------------------------------------ |
 | ![Ask Vetra modal with typewriter placeholder](docs/assets/ask-vetra-modal.png) | ![Command palette](docs/assets/command-menu.png) |
 
 ### AI sourcing (embeddings, no LLM)
@@ -189,12 +189,12 @@ available pool against the role brief using `text::semanticSimilarity` — pure
 Sanity embeddings, **zero LLM calls**, one query. Percentages are contrast-
 stretched across the pool because raw similarity scores cluster in a narrow band.
 
-| Role board with match % | Full sourcing run |
-| --- | --- |
+| Role board with match %                                               | Full sourcing run                             |
+| --------------------------------------------------------------------- | --------------------------------------------- |
 | ![Job board with violet match percentages](docs/assets/job-board.png) | ![Sourcing results](docs/assets/sourcing.png) |
 
-> The copy is deliberate: *"Match strength is relative to your pool — a place to
-> start, not a ranking of people."* The system prompt also forbids the agent from
+> The copy is deliberate: _"Match strength is relative to your pool — a place to
+> start, not a ranking of people."_ The system prompt also forbids the agent from
 > scoring candidates or ranking people in order to reject them.
 
 ### Multi-tenant B2B billing
@@ -204,11 +204,11 @@ stretched across the pool because raw similarity scores cluster in a narrow band
 - 🔐 Feature-first gating with `has({ feature: "ai_agent" })`
 - 🚧 Tier caps are enforced in the Server Actions (so the agent hits the same wall the UI does)
 
-| Plan | Price | Unlocks |
-| --- | --- | --- |
-| `free` | $0 | 1 role, 25 candidates, full pipeline + debriefs |
-| `pro` | $39/mo ($32 annual) | `ai_agent`, `unlimited_jobs`, `unlimited_candidates` · 5 seats |
-| `scale` | $99/mo ($82 annual) | Same features · 20 seats |
+| Plan    | Price               | Unlocks                                                        |
+| ------- | ------------------- | -------------------------------------------------------------- |
+| `free`  | $0                  | 1 role, 25 candidates, full pipeline + debriefs                |
+| `pro`   | $39/mo ($32 annual) | `ai_agent`, `unlimited_jobs`, `unlimited_candidates` · 5 seats |
+| `scale` | $99/mo ($82 annual) | Same features · 20 seats                                       |
 
 ---
 
@@ -221,8 +221,8 @@ this section — and especially **Part 4**, which is what makes it safe for SaaS
 
 Normally, connecting an AI to your data means: export your content → chunk it →
 embed it into a vector database → keep that database in sync forever → and even
-then the AI can only do fuzzy text matching. Ask it *"who's been stuck in
-screening for over two weeks?"* and a vector search has no idea what "two weeks"
+then the AI can only do fuzzy text matching. Ask it _"who's been stuck in
+screening for over two weeks?"_ and a vector search has no idea what "two weeks"
 means — dates are math, not vibes.
 
 **Sanity Context flips this.** Instead of copying your data out to the AI, it
@@ -240,12 +240,12 @@ https://api.sanity.io/v2026-03-03/context/mcp/<projectId>/<dataset>/<slug>
 
 Any MCP-compatible agent connects with a read token and gets four tools:
 
-| Tool | What the agent uses it for |
-| --- | --- |
-| `initial_context` | A compressed overview of your schema: types, fields, document counts |
-| `groq_query` | Run real GROQ against the live dataset — the workhorse |
-| `schema_explorer` | Zoom into one document type's exact fields |
-| `array_field_reader` | Read long array / rich-text fields that queries truncate |
+| Tool                 | What the agent uses it for                                           |
+| -------------------- | -------------------------------------------------------------------- |
+| `initial_context`    | A compressed overview of your schema: types, fields, document counts |
+| `groq_query`         | Run real GROQ against the live dataset — the workhorse               |
+| `schema_explorer`    | Zoom into one document type's exact fields                           |
+| `array_field_reader` | Read long array / rich-text fields that queries truncate             |
 
 In this repo the connection is ~10 lines in
 [`app/api/agent/route.ts`](app/api/agent/route.ts):
@@ -254,19 +254,19 @@ In this repo the connection is ~10 lines in
 const mcpClient = await createMCPClient({
   transport: {
     type: "http",
-    url: orgScopedMcpUrl(orgId),            // ← see Part 4
+    url: orgScopedMcpUrl(orgId), // ← see Part 4
     headers: { Authorization: `Bearer ${process.env.SANITY_API_READ_TOKEN}` },
   },
 });
 const allTools = await mcpClient.tools();
-const { initial_context: _omit, ...mcpTools } = allTools;   // already in the prompt
+const { initial_context: _omit, ...mcpTools } = allTools; // already in the prompt
 const tools = { ...mcpTools, ...buildActionTools(), ...buildClientTools() };
 ```
 
 ### Part 2 — GROQ: exact filters AND semantic search in one query
 
 GROQ is Sanity's query language. The magic of Sanity Context is that the agent
-*writes GROQ for you* — and can mix precise filters with meaning-based ranking.
+_writes GROQ for you_ — and can mix precise filters with meaning-based ranking.
 This is the query Vetra actually generated for the screenshot above:
 
 ```groq
@@ -289,12 +289,12 @@ Read it like a pipeline:
    matching here.
 2. `score(text::semanticSimilarity(...))` — the survivors are **ranked by
    meaning** against the debrief prose. "Strong system design" matches
-   *"control-plane/data-plane framing, backed by concrete Zalando metrics"* even
+   _"control-plane/data-plane framing, backed by concrete Zalando metrics"_ even
    though none of those words appear in the question.
 3. `->` — **reference joins** hop from the interview to the candidate and the
    role, so the answer can cite real records.
 
-One request. No separate vector DB. And note what the agent *volunteered* in the
+One request. No separate vector DB. And note what the agent _volunteered_ in the
 screenshot: it flagged a candidate whose system-design round was explicitly
 **weak**, "included here only for completeness". That is what reading the actual
 feedback buys you over keyword search.
@@ -313,10 +313,10 @@ in the background.** No webhooks, no re-index jobs, no sync code.
 
 Vetra has exactly two semantic fields, both long-form prose by design:
 
-| Field | Document | Why it's prose |
-| --- | --- | --- |
-| `cvText` | `candidate` | The CV as written — the thing "find me a React engineer with fintech experience" actually matches against |
-| `feedbackText` | `interview` | The debrief a human typed after the round — hedged, specific, opinionated |
+| Field          | Document    | Why it's prose                                                                                            |
+| -------------- | ----------- | --------------------------------------------------------------------------------------------------------- |
+| `cvText`       | `candidate` | The CV as written — the thing "find me a React engineer with fintech experience" actually matches against |
+| `feedbackText` | `interview` | The debrief a human typed after the round — hedged, specific, opinionated                                 |
 
 The seed data leans into this: CVs and debriefs are novelistic, with real-sounding
 domain detail and honest reservations, because that is what makes semantic search
@@ -335,24 +335,25 @@ beside it.
 The `<slug>` at the end of the MCP URL points to a **Sanity Context document**
 (`sanity.agentContext`) created in the Studio. It has three fields:
 
-| Field | What it does | Ours |
-| --- | --- | --- |
-| **Slug** | Becomes the `:slug` in the MCP URL | `vetra` |
-| **Content Filter** (`groqFilter`) | A GROQ expression scoping what the agent can *ever* see | `orgId == "__none__"` — **deny everything** |
-| **Instructions** | Domain guidance injected into the agent's tools | Editable in Studio, no deploy |
+| Field                             | What it does                                            | Ours                                        |
+| --------------------------------- | ------------------------------------------------------- | ------------------------------------------- |
+| **Slug**                          | Becomes the `:slug` in the MCP URL                      | `vetra`                                     |
+| **Content Filter** (`groqFilter`) | A GROQ expression scoping what the agent can _ever_ see | `orgId == "__none__"` — **deny everything** |
+| **Instructions**                  | Domain guidance injected into the agent's tools         | Editable in Studio, no deploy               |
 
 That stored filter looks broken. It isn't — it's **fail-closed**. The real filter
 is built per request in [`lib/mcp.ts`](lib/mcp.ts) and passed as a query param,
-which Sanity Context wraps around *every* query the agent writes:
+which Sanity Context wraps around _every_ query the agent writes:
 
 ```ts
 export function orgScopedMcpUrl(orgId: string): string {
-  assertValidOrgId(orgId);                       // /^org_[A-Za-z0-9]+$/
+  assertValidOrgId(orgId); // /^org_[A-Za-z0-9]+$/
   const filter =
     `_type in ["company","job","candidate","application","interview"] ` +
     `&& orgId == "${orgId}" && !(_id in path("drafts.**"))`;
   const url = `${base}/vetra?groqFilter=${encodeURIComponent(filter)}`;
-  if (!url.includes("groqFilter=")) throw new Error("MCP URL is missing the tenant filter");
+  if (!url.includes("groqFilter="))
+    throw new Error("MCP URL is missing the tenant filter");
   return url;
 }
 ```
@@ -366,7 +367,7 @@ Four things here are load-bearing, and all four are deliberate:
   filters can't bind `$params`. That makes `assertValidOrgId`'s regex real
   security, not decoration.
 - **The MCP client is created per request and never hoisted to module scope.**
-  The tenant filter lives *in the URL*, so a cached module-level client would pin
+  The tenant filter lives _in the URL_, so a cached module-level client would pin
   the first org's filter onto everyone else on that server instance.
 - **If the override is ever dropped**, the stored `orgId == "__none__"` filter
   means the agent sees nothing — rather than everything.
@@ -389,7 +390,7 @@ Vetra fetches it server-side, caches it for 10 minutes, and injects it into the
 system prompt — then removes the now-redundant `initial_context` tool.
 
 The cache is keyed **by org id**, and that detail matters: document counts in the
-initial context are computed *under the org filter*, so one shared cache entry
+initial context are computed _under the org filter_, so one shared cache entry
 would leak one agency's totals into another agency's system prompt.
 
 ### Part 6 — A deployed Studio is required
@@ -410,7 +411,7 @@ document type and a **Conversations** type, both surfaced under an **AI** band i
 
 ### Part 7 — Action tools: one enforcement path
 
-Retrieval is half the story. Vetra's agent can also *write* — 8 tools in
+Retrieval is half the story. Vetra's agent can also _write_ — 8 tools in
 [`lib/agent-tools.ts`](lib/agent-tools.ts): `create_company`, `create_job`,
 `set_job_status`, `create_candidate`, `archive_candidate`, `add_to_pipeline`,
 `move_application`, `log_interview`.
@@ -445,7 +446,7 @@ Sanity schema use.
 Two tools are defined **without** an `execute` function, so the model can call
 them but they run in the browser via `useChat`'s `onToolCall`:
 
-- `get_current_page` — reads the current route so "is *this one* a fit?" works
+- `get_current_page` — reads the current route so "is _this one_ a fit?" works
 - `navigate_to` — pushes the router, **rejecting any path outside `/dashboard`**
 
 ### Part 9 — Conversation Insights
@@ -610,6 +611,7 @@ npm run seed:admin
 ```
 
 This creates:
+
 - **Super Admin**: `admin@agency.com` / `admin123456`
 - **Client Workspace**: `Apex Search Partners` (`org_demo`)
 - **Demo Recruiter**: `recruiter@apexsearch.com` / `client123456`
@@ -631,7 +633,7 @@ pnpm seed:reset org_demo    # removes ONLY seeded docs
 The seeder is **idempotent** — every document has a deterministic
 `vetra.seed.<orgId>.*` id and is `createOrReplace`d, so re-running never
 duplicates, and the per-org namespace means seeding a second agency never steals
-the first one's records. All dates are relative to *now*, so "stuck in screening
+the first one's records. All dates are relative to _now_, so "stuck in screening
 for 2+ weeks" demos work on any day.
 
 ### First-Time Setup Checklist
@@ -685,19 +687,19 @@ The seed data is engineered so every beat lands:
 
 Every one of these was hit for real while building this:
 
-| Problem | Solution |
-| --- | --- |
-| MCP returns *"Only datasets with deployed Studio applications are supported"* | Run `npx sanity deploy`. A deployed **schema** alone is not enough. |
-| GROQ error *"Embeddings are not enabled for this dataset"* | `npx sanity datasets embeddings enable production --wait`. There is **no dashboard toggle** — CLI/API only. |
-| Semantic search returns nothing useful right after seeding | Embedding indexing is asynchronous. Check `npx sanity datasets embeddings status production` for `ready` before demoing. |
-| The agent answers with another tenant's data | You hoisted the MCP client to module scope. The tenant filter lives in the URL, so the client **must** be created per request. |
-| Embedded `/studio` shows "Add CORS origin" | `npx sanity cors add http://localhost:3000 --credentials` (match your exact dev origin). |
-| Ask Vetra returns 403 `upgrade_required` | By design — the `ai_agent` feature is Pro/Scale. Upgrade in Dashboard → Billing. |
-| `/api/agent` returns 401 | Not signed in, or signed in without an active organization. Vetra has no personal-account mode; `requireOrg()` bounces you to `/onboarding`. |
-| Closing a role doesn't free a slot on the free plan | Intentional. `countJobs` counts open **and** closed roles. |
-| Kanban cards jump back after a drag | Something added a `revalidatePath` to `moveApplication`. It's omitted on purpose — the board owns its optimistic state. |
-| Seat caps aren't enforced | They are configured per workspace in the Super Admin dashboard (quatas.maxSeats). |
-| `pnpm seed` can't find env vars | The seed script parses `.env.local` itself (it can't import `lib/*`, which is `server-only`). Make sure the file exists and has `SANITY_API_WRITE_TOKEN`. |
+| Problem                                                                       | Solution                                                                                                                                                  |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MCP returns _"Only datasets with deployed Studio applications are supported"_ | Run `npx sanity deploy`. A deployed **schema** alone is not enough.                                                                                       |
+| GROQ error _"Embeddings are not enabled for this dataset"_                    | `npx sanity datasets embeddings enable production --wait`. There is **no dashboard toggle** — CLI/API only.                                               |
+| Semantic search returns nothing useful right after seeding                    | Embedding indexing is asynchronous. Check `npx sanity datasets embeddings status production` for `ready` before demoing.                                  |
+| The agent answers with another tenant's data                                  | You hoisted the MCP client to module scope. The tenant filter lives in the URL, so the client **must** be created per request.                            |
+| Embedded `/studio` shows "Add CORS origin"                                    | `npx sanity cors add http://localhost:3000 --credentials` (match your exact dev origin).                                                                  |
+| Ask Vetra returns 403 `upgrade_required`                                      | By design — the `ai_agent` feature is Pro/Scale. Upgrade in Dashboard → Billing.                                                                          |
+| `/api/agent` returns 401                                                      | Not signed in, or signed in without an active organization. Vetra has no personal-account mode; `requireOrg()` bounces you to `/onboarding`.              |
+| Closing a role doesn't free a slot on the free plan                           | Intentional. `countJobs` counts open **and** closed roles.                                                                                                |
+| Kanban cards jump back after a drag                                           | Something added a `revalidatePath` to `moveApplication`. It's omitted on purpose — the board owns its optimistic state.                                   |
+| Seat caps aren't enforced                                                     | They are configured per workspace in the Super Admin dashboard (quatas.maxSeats).                                                                         |
+| `pnpm seed` can't find env vars                                               | The seed script parses `.env.local` itself (it can't import `lib/*`, which is `server-only`). Make sure the file exists and has `SANITY_API_WRITE_TOKEN`. |
 
 ---
 
@@ -723,36 +725,36 @@ Every one of these was hit for real while building this:
 
 ### Commands
 
-| Command | What it does |
-| --- | --- |
-| `pnpm dev` | Start the app + embedded Studio |
-| `pnpm seed <orgId>` | Seed 203 realistic docs into one agency (idempotent) |
-| `pnpm seed:reset <orgId>` | Delete only that agency's seeded docs |
-| `pnpm typecheck` | `tsc --noEmit` — clean ✅ |
-| `pnpm lint` | Passes; 8 `react-hooks` warnings are downgraded on purpose in `eslint.config.mjs` |
-| `pnpm build` | Production build |
-| `npx sanity schema deploy` | Push the schema to Sanity's schema store |
-| `npx sanity deploy` | Deploy the Studio (required by Sanity Context) |
-| `npx sanity datasets embeddings status production` | Check semantic-search indexing |
-| `clerk config patch --file scripts/clerk-billing.json` | Create the plans + features |
+| Command                                                | What it does                                                                      |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| `pnpm dev`                                             | Start the app + embedded Studio                                                   |
+| `pnpm seed <orgId>`                                    | Seed 203 realistic docs into one agency (idempotent)                              |
+| `pnpm seed:reset <orgId>`                              | Delete only that agency's seeded docs                                             |
+| `pnpm typecheck`                                       | `tsc --noEmit` — clean ✅                                                         |
+| `pnpm lint`                                            | Passes; 8 `react-hooks` warnings are downgraded on purpose in `eslint.config.mjs` |
+| `pnpm build`                                           | Production build                                                                  |
+| `npx sanity schema deploy`                             | Push the schema to Sanity's schema store                                          |
+| `npx sanity deploy`                                    | Deploy the Studio (required by Sanity Context)                                    |
+| `npx sanity datasets embeddings status production`     | Check semantic-search indexing                                                    |
+| `clerk config patch --file scripts/clerk-billing.json` | Create the plans + features                                                       |
 
 ### Key Files
 
-| Path | Purpose |
-| --- | --- |
-| [`lib/mcp.ts`](lib/mcp.ts) | **The tenant boundary for the AI** — per-request org-scoped MCP URL + per-org initial-context cache |
-| [`lib/tenant.ts`](lib/tenant.ts) | `requireOrg()`, `assertOwned()`, `assertValidOrgId()` — the whole security model |
-| [`app/api/agent/route.ts`](app/api/agent/route.ts) | The agent: auth gates, MCP client, tool assembly, streaming, Insights telemetry |
-| [`lib/agent-prompt.ts`](lib/agent-prompt.ts) | System prompt — vocabulary, citation rules, search strategy, refusal boundary |
-| [`lib/agent-tools.ts`](lib/agent-tools.ts) | 8 write tools wrapping Server Actions + 2 browser-executed tools |
-| [`lib/actions/`](lib/actions) | Every Server Action — the single enforcement path for UI *and* agent |
-| [`components/agent/AgentPanel.tsx`](components/agent/AgentPanel.tsx) | The dock: tool receipts, entity pills, expand-to-sidebar, `vetra:ask` bus |
-| [`lib/actions/sourcing.ts`](lib/actions/sourcing.ts) | Semantic candidate matching — Sanity embeddings, no LLM |
-| [`sanity/schemas/`](sanity/schemas) | 6 document types; `stages.ts` is the shared stage enum |
-| [`sanity.config.ts`](sanity.config.ts) | Embedded Studio + `contextPlugin()` |
-| [`proxy.ts`](proxy.ts) | Clerk middleware, Next 16 convention — resource-based auth |
-| [`scripts/seed.mts`](scripts/seed.mts) | 203 engineered demo docs, idempotent, per-org namespaced |
-| [`docs/design-language.md`](docs/design-language.md) | The design system — why violet means AI and nothing else |
+| Path                                                                 | Purpose                                                                                             |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| [`lib/mcp.ts`](lib/mcp.ts)                                           | **The tenant boundary for the AI** — per-request org-scoped MCP URL + per-org initial-context cache |
+| [`lib/tenant.ts`](lib/tenant.ts)                                     | `requireOrg()`, `assertOwned()`, `assertValidOrgId()` — the whole security model                    |
+| [`app/api/agent/route.ts`](app/api/agent/route.ts)                   | The agent: auth gates, MCP client, tool assembly, streaming, Insights telemetry                     |
+| [`lib/agent-prompt.ts`](lib/agent-prompt.ts)                         | System prompt — vocabulary, citation rules, search strategy, refusal boundary                       |
+| [`lib/agent-tools.ts`](lib/agent-tools.ts)                           | 8 write tools wrapping Server Actions + 2 browser-executed tools                                    |
+| [`lib/actions/`](lib/actions)                                        | Every Server Action — the single enforcement path for UI _and_ agent                                |
+| [`components/agent/AgentPanel.tsx`](components/agent/AgentPanel.tsx) | The dock: tool receipts, entity pills, expand-to-sidebar, `vetra:ask` bus                           |
+| [`lib/actions/sourcing.ts`](lib/actions/sourcing.ts)                 | Semantic candidate matching — Sanity embeddings, no LLM                                             |
+| [`sanity/schemas/`](sanity/schemas)                                  | 6 document types; `stages.ts` is the shared stage enum                                              |
+| [`sanity.config.ts`](sanity.config.ts)                               | Embedded Studio + `contextPlugin()`                                                                 |
+| [`proxy.ts`](proxy.ts)                                               | Clerk middleware, Next 16 convention — resource-based auth                                          |
+| [`scripts/seed.mts`](scripts/seed.mts)                               | 203 engineered demo docs, idempotent, per-org namespaced                                            |
+| [`docs/design-language.md`](docs/design-language.md)                 | The design system — why violet means AI and nothing else                                            |
 
 ### Important Concepts
 

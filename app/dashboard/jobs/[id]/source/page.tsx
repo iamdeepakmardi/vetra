@@ -74,7 +74,10 @@ export default async function SourceCandidatesPage({
             </div>
           ) : "error" in result ? (
             <Section title="Matches">
-              <p role="alert" className="text-destructive border-t pt-3 text-sm">
+              <p
+                role="alert"
+                className="text-destructive border-t pt-3 text-sm"
+              >
                 {result.error}
               </p>
             </Section>

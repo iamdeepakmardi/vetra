@@ -7,8 +7,12 @@ import { setClientSession, clearClientSession } from "@/lib/auth/session";
 
 export type ClientLoginResult = { error?: string };
 
-export async function clientLogin(formData: FormData): Promise<ClientLoginResult> {
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+export async function clientLogin(
+  formData: FormData,
+): Promise<ClientLoginResult> {
+  const email = String(formData.get("email") ?? "")
+    .trim()
+    .toLowerCase();
   const password = String(formData.get("password") ?? "");
 
   if (!email || !password) {
@@ -23,10 +27,7 @@ export async function clientLogin(formData: FormData): Promise<ClientLoginResult
     role: "super_admin" | "client_admin" | "client_member";
     orgId: string;
     isActive?: boolean;
-  } | null>(
-    `*[_type == "user" && email == $email][0]`,
-    { email },
-  );
+  } | null>(`*[_type == "user" && email == $email][0]`, { email });
 
   if (!user || user.isActive === false) {
     return { error: "Invalid credentials or workspace account disabled." };
@@ -38,7 +39,9 @@ export async function clientLogin(formData: FormData): Promise<ClientLoginResult
   }
 
   if (!user.orgId && user.role !== "super_admin") {
-    return { error: "Your account is not assigned to an active agency workspace." };
+    return {
+      error: "Your account is not assigned to an active agency workspace.",
+    };
   }
 
   await setClientSession({

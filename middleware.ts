@@ -1,10 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { ADMIN_SESSION_COOKIE_NAME, SESSION_COOKIE_NAME } from "@/lib/auth/constants";
+import {
+  ADMIN_SESSION_COOKIE_NAME,
+  SESSION_COOKIE_NAME,
+} from "@/lib/auth/constants";
 
 function getAdminOrigin(req: NextRequest): string {
-  const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || "localhost:3000";
+  const host =
+    req.headers.get("x-forwarded-host") ||
+    req.headers.get("host") ||
+    "localhost:3000";
   const proto =
-    req.headers.get("x-forwarded-proto") || (host.includes("localhost") ? "http" : "https");
+    req.headers.get("x-forwarded-proto") ||
+    (host.includes("localhost") ? "http" : "https");
   if (host.startsWith("admin.") || host.startsWith("admin-")) {
     return `${proto}://${host}`;
   }
@@ -12,20 +19,26 @@ function getAdminOrigin(req: NextRequest): string {
 }
 
 function getClientOrigin(req: NextRequest): string {
-  const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || "localhost:3000";
+  const host =
+    req.headers.get("x-forwarded-host") ||
+    req.headers.get("host") ||
+    "localhost:3000";
   const proto =
-    req.headers.get("x-forwarded-proto") || (host.includes("localhost") ? "http" : "https");
+    req.headers.get("x-forwarded-proto") ||
+    (host.includes("localhost") ? "http" : "https");
   const mainHost = host.replace(/^admin[.-]/, "");
   return `${proto}://${mainHost}`;
 }
 
 export default async function middleware(req: NextRequest) {
   const url = req.nextUrl.clone();
-  const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || "";
+  const host =
+    req.headers.get("x-forwarded-host") || req.headers.get("host") || "";
   const { pathname } = url;
 
   // Subdomain detection: supports admin.localhost:3000, admin.yourdomain.com, or admin-*.workers.dev
-  const isAdminSubdomain = host.startsWith("admin.") || host.startsWith("admin-");
+  const isAdminSubdomain =
+    host.startsWith("admin.") || host.startsWith("admin-");
 
   const adminToken = req.cookies.get(ADMIN_SESSION_COOKIE_NAME)?.value;
   const clientToken = req.cookies.get(SESSION_COOKIE_NAME)?.value;

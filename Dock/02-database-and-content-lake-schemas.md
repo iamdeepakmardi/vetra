@@ -5,6 +5,7 @@
 In Vetra, **Sanity is the single source of truth**. Rather than maintaining a separate relational database (such as PostgreSQL) with an ORM (like Prisma or Drizzle) alongside a vector index (like Pinecone), all agency data is stored directly in Sanity's real-time document store.
 
 ### Key Advantages for Recruitment Firms:
+
 1. **Zero ETL & Instant Availability**: As soon as a candidate profile is saved or an interview debrief is logged, it is instantly available for GROQ queries, full-text search, and semantic AI queries.
 2. **Schema-Driven Validation**: Document types and relationships are strictly defined in TypeScript via Sanity schema builders (`defineType` and `defineField`).
 3. **Draft/Published Lifecycle**: Supports transactional updates and patch operations via the Sanity mutations API.
@@ -16,22 +17,23 @@ In Vetra, **Sanity is the single source of truth**. Rather than maintaining a se
 
 All schema definitions live in `sanity/schemas/` and are registered in `sanity/schemas/index.ts`.
 
-| Document Type (`_type`) | Title | Description | Primary Key / Indexing |
-| :--- | :--- | :--- | :--- |
-| `organization` | Agency Workspace | Represents a recruitment agency tenant account, its subscription plan, limits, and quotas. | `_id: "org.<orgId>"` |
-| `user` | User Account | Recruiter and agency administrator accounts with hashed passwords and role assignments. | `_id: auto / user.<id>` |
-| `company` | Client Company | Client companies that hire the agency to fill job openings. | `_id: auto` |
-| `job` | Job Requisition | Open and closed hiring searches managed by the agency for client companies. | `_id: auto` |
-| `candidate` | Candidate Profile | Talent records including contact info, skills, source, and unstructured CV text. | `_id: auto` |
-| `application` | Job Application | Connects a candidate to a specific job requisition within the recruitment pipeline. | `_id: auto` |
-| `interview` | Interview Debrief | An interview round logged against an application, containing debrief notes and outcomes. | `_id: auto` |
-| `paymentRecord` | Payment Record | Direct UPI and bank wire verification records submitted by clients or created by admins. | `_id: auto` |
+| Document Type (`_type`) | Title             | Description                                                                                | Primary Key / Indexing  |
+| :---------------------- | :---------------- | :----------------------------------------------------------------------------------------- | :---------------------- |
+| `organization`          | Agency Workspace  | Represents a recruitment agency tenant account, its subscription plan, limits, and quotas. | `_id: "org.<orgId>"`    |
+| `user`                  | User Account      | Recruiter and agency administrator accounts with hashed passwords and role assignments.    | `_id: auto / user.<id>` |
+| `company`               | Client Company    | Client companies that hire the agency to fill job openings.                                | `_id: auto`             |
+| `job`                   | Job Requisition   | Open and closed hiring searches managed by the agency for client companies.                | `_id: auto`             |
+| `candidate`             | Candidate Profile | Talent records including contact info, skills, source, and unstructured CV text.           | `_id: auto`             |
+| `application`           | Job Application   | Connects a candidate to a specific job requisition within the recruitment pipeline.        | `_id: auto`             |
+| `interview`             | Interview Debrief | An interview round logged against an application, containing debrief notes and outcomes.   | `_id: auto`             |
+| `paymentRecord`         | Payment Record    | Direct UPI and bank wire verification records submitted by clients or created by admins.   | `_id: auto`             |
 
 ---
 
 ## 3. Detailed Schema Specifications
 
 ### 3.1 `candidate` (`sanity/schemas/candidate.ts`)
+
 The `candidate` document represents an individual in the agency's talent pool. It contains both structured metadata and the crucial semantic text field (`cvText`).
 
 ```typescript
@@ -64,7 +66,8 @@ export const candidate = defineType({
       name: "headline",
       title: "Headline",
       type: "string",
-      description: "One-line summary (e.g. 'Senior Distributed Systems Engineer')",
+      description:
+        "One-line summary (e.g. 'Senior Distributed Systems Engineer')",
     }),
     defineField({
       name: "avatarUrl",
@@ -83,7 +86,8 @@ export const candidate = defineType({
       title: "CV / Profile Text",
       type: "text",
       rows: 20,
-      description: "Full CV as raw text — searched semantically via AI embeddings.",
+      description:
+        "Full CV as raw text — searched semantically via AI embeddings.",
     }),
     defineField({
       name: "source",
@@ -110,12 +114,14 @@ export const candidate = defineType({
 ```
 
 #### Special Architectural Notes:
+
 - **`cvText` as Semantic Anchor**: This field is automatically indexed by Sanity dataset embeddings. The `sourceCandidates` action and the Ask Vetra AI copilot use `text::semanticSimilarity(cvText, $query)` to perform true meaning-based matching without needing exact keyword overlap.
 - **`archived` Flag**: Archiving soft-deletes a candidate from the active pool and dropdown pickers while preserving historical applications and interview records.
 
 ---
 
 ### 3.2 `job` (`sanity/schemas/job.ts`)
+
 The `job` document models an open or closed search requisition managed on behalf of a client company.
 
 ```typescript
@@ -189,12 +195,14 @@ export const job = defineType({
 ```
 
 #### Special Architectural Notes:
+
 - **Free Plan Quota**: The free tier restricts an agency to **1 open job**. Closing a job does not bypass this quota (calculated via `count(*[_type == "job" && orgId == $orgId])`).
 - **Gantt Chart Representation**: The `createdAt` timestamp is used by `JobsGantt` to calculate the visual duration of searches across a CSS timeline grid.
 
 ---
 
 ### 3.3 `application` (`sanity/schemas/application.ts`)
+
 The `application` document is the central join entity connecting a `candidate` to a `job`. It tracks the candidate's journey through the hiring funnel.
 
 ```typescript
@@ -254,7 +262,8 @@ export const application = defineType({
       name: "offerAmount",
       title: "Offer Amount",
       type: "string",
-      description: "Freeform string preserving currency format (e.g. '£75,000' or '₹28 LPA')",
+      description:
+        "Freeform string preserving currency format (e.g. '£75,000' or '₹28 LPA')",
     }),
     defineField({
       name: "offerSentAt",
@@ -272,24 +281,27 @@ export const application = defineType({
 ```
 
 #### Pipeline Stages (`sanity/schemas/stages.ts`):
+
 ```typescript
 export const STAGES = [
-  "applied",        // 1. Initial inbound or sourced candidate
-  "screening",      // 2. Recruiter phone screen / preliminary vetting
-  "interviewing",   // 3. Active client interviews
-  "offer",          // 4. Commercial offer extended
-  "hired",          // 5. Successful placement (Closed Won)
-  "rejected",       // 6. Archived from search (Closed Lost)
+  "applied", // 1. Initial inbound or sourced candidate
+  "screening", // 2. Recruiter phone screen / preliminary vetting
+  "interviewing", // 3. Active client interviews
+  "offer", // 4. Commercial offer extended
+  "hired", // 5. Successful placement (Closed Won)
+  "rejected", // 6. Archived from search (Closed Lost)
 ] as const;
 ```
 
 #### Special Architectural Notes:
+
 - **`stageUpdatedAt` & Stale Drift Detection**: Whenever an application moves across columns, `stageUpdatedAt` is set to `new Date().toISOString()`. If `Date.now() - stageUpdatedAt > 14 days` in an active stage (`applied`, `screening`, `interviewing`, `offer`), the CRM flags the candidate as **stale**, surfacing them in the Today queue and on Kanban cards.
 - **Offer Metadata**: If a recruiter records an offer from any preceding stage, the server action automatically transitions the stage to `"offer"` and sets `offerSentAt`.
 
 ---
 
 ### 3.4 `interview` (`sanity/schemas/interview.ts`)
+
 Captures feedback, dates, and interviewer debriefs for an active application round.
 
 ```typescript
@@ -322,11 +334,20 @@ export const interview = defineType({
       name: "roundName",
       title: "Round Name",
       type: "string",
-      description: "e.g. 'Initial Recruiter Screen', 'System Architecture', 'Founder Final'",
+      description:
+        "e.g. 'Initial Recruiter Screen', 'System Architecture', 'Founder Final'",
       validation: (rule) => rule.required(),
     }),
-    defineField({ name: "scheduledAt", title: "Scheduled Date & Time", type: "datetime" }),
-    defineField({ name: "interviewer", title: "Interviewer Name / Team", type: "string" }),
+    defineField({
+      name: "scheduledAt",
+      title: "Scheduled Date & Time",
+      type: "datetime",
+    }),
+    defineField({
+      name: "interviewer",
+      title: "Interviewer Name / Team",
+      type: "string",
+    }),
     defineField({
       name: "feedbackText",
       title: "Written Feedback / Debrief",
@@ -346,11 +367,13 @@ export const interview = defineType({
 ```
 
 #### Special Architectural Notes:
-- **`feedbackText` Semantic Querying**: Ask Vetra can answer nuanced recruiter questions like *"Who gave strong system design answers?"* or *"Did any candidates express concerns about compensation?"* by querying this field directly using embedding similarity.
+
+- **`feedbackText` Semantic Querying**: Ask Vetra can answer nuanced recruiter questions like _"Who gave strong system design answers?"_ or _"Did any candidates express concerns about compensation?"_ by querying this field directly using embedding similarity.
 
 ---
 
 ### 3.5 `company` (`sanity/schemas/company.ts`)
+
 Represents the hiring client organization.
 
 ```typescript
@@ -380,7 +403,12 @@ export const company = defineType({
     }),
     defineField({ name: "website", title: "Company Website", type: "url" }),
     defineField({ name: "industry", title: "Industry Sector", type: "string" }),
-    defineField({ name: "notes", title: "Account Notes & Client Preferences", type: "text", rows: 4 }),
+    defineField({
+      name: "notes",
+      title: "Account Notes & Client Preferences",
+      type: "text",
+      rows: 4,
+    }),
   ],
 });
 ```
@@ -388,6 +416,7 @@ export const company = defineType({
 ---
 
 ### 3.6 `organization` (`sanity/schemas/organization.ts`)
+
 Represents an agency workspace tenant. Configured by Super Admins to define tier limits, subscription status, and quotas.
 
 ```typescript
@@ -396,7 +425,12 @@ export const organization = defineType({
   title: "Agency Workspace",
   type: "document",
   fields: [
-    defineField({ name: "name", title: "Agency Name", type: "string", validation: (r) => r.required() }),
+    defineField({
+      name: "name",
+      title: "Agency Name",
+      type: "string",
+      validation: (r) => r.required(),
+    }),
     defineField({ name: "slug", title: "Workspace Slug", type: "string" }),
     defineField({ name: "imageUrl", title: "Logo URL", type: "url" }),
     defineField({
@@ -433,9 +467,24 @@ export const organization = defineType({
       title: "Feature Flags",
       type: "object",
       fields: [
-        defineField({ name: "ai_agent", title: "AI Talent Agent (Vetra)", type: "boolean", initialValue: true }),
-        defineField({ name: "unlimited_jobs", title: "Unlimited Jobs", type: "boolean", initialValue: true }),
-        defineField({ name: "unlimited_candidates", title: "Unlimited Candidates", type: "boolean", initialValue: true }),
+        defineField({
+          name: "ai_agent",
+          title: "AI Talent Agent (Vetra)",
+          type: "boolean",
+          initialValue: true,
+        }),
+        defineField({
+          name: "unlimited_jobs",
+          title: "Unlimited Jobs",
+          type: "boolean",
+          initialValue: true,
+        }),
+        defineField({
+          name: "unlimited_candidates",
+          title: "Unlimited Candidates",
+          type: "boolean",
+          initialValue: true,
+        }),
       ],
     }),
     defineField({
@@ -444,9 +493,23 @@ export const organization = defineType({
       type: "object",
       fields: [
         defineField({ name: "maxJobs", title: "Max Jobs", type: "number" }),
-        defineField({ name: "maxCandidates", title: "Max Candidates", type: "number" }),
-        defineField({ name: "maxSeats", title: "Max Recruiter Seats", type: "number", initialValue: 5 }),
-        defineField({ name: "maxStorageMb", title: "Storage Limit (MB)", type: "number", initialValue: 1000 }),
+        defineField({
+          name: "maxCandidates",
+          title: "Max Candidates",
+          type: "number",
+        }),
+        defineField({
+          name: "maxSeats",
+          title: "Max Recruiter Seats",
+          type: "number",
+          initialValue: 5,
+        }),
+        defineField({
+          name: "maxStorageMb",
+          title: "Storage Limit (MB)",
+          type: "number",
+          initialValue: 1000,
+        }),
       ],
     }),
     defineField({ name: "notes", title: "Admin Notes", type: "text", rows: 3 }),
@@ -459,6 +522,7 @@ export const organization = defineType({
 ---
 
 ### 3.7 `user` (`sanity/schemas/user.ts`)
+
 Stores recruiter user accounts and agency administrators.
 
 ```typescript
@@ -467,9 +531,24 @@ export const user = defineType({
   title: "User Account",
   type: "document",
   fields: [
-    defineField({ name: "email", title: "Email", type: "string", validation: (r) => r.required().email() }),
-    defineField({ name: "name", title: "Full Name", type: "string", validation: (r) => r.required() }),
-    defineField({ name: "passwordHash", title: "Password Hash (bcrypt)", type: "string", hidden: true }),
+    defineField({
+      name: "email",
+      title: "Email",
+      type: "string",
+      validation: (r) => r.required().email(),
+    }),
+    defineField({
+      name: "name",
+      title: "Full Name",
+      type: "string",
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      name: "passwordHash",
+      title: "Password Hash (bcrypt)",
+      type: "string",
+      hidden: true,
+    }),
     defineField({
       name: "role",
       title: "Role",
@@ -482,9 +561,20 @@ export const user = defineType({
         ],
       },
     }),
-    defineField({ name: "organization", title: "Organization", type: "reference", to: [{ type: "organization" }], weak: true }),
+    defineField({
+      name: "organization",
+      title: "Organization",
+      type: "reference",
+      to: [{ type: "organization" }],
+      weak: true,
+    }),
     defineField({ name: "orgId", title: "Organization ID", type: "string" }),
-    defineField({ name: "isActive", title: "Is Active", type: "boolean", initialValue: true }),
+    defineField({
+      name: "isActive",
+      title: "Is Active",
+      type: "boolean",
+      initialValue: true,
+    }),
     defineField({ name: "createdAt", title: "Created At", type: "datetime" }),
   ],
 });
@@ -493,6 +583,7 @@ export const user = defineType({
 ---
 
 ### 3.8 `paymentRecord` (`sanity/schemas/payment-record.ts`)
+
 Tracks client payment submissions, UTR reference numbers, and manual payments recorded by Super Admins.
 
 ```typescript
@@ -501,10 +592,31 @@ export const paymentRecord = defineType({
   title: "Payment Record",
   type: "document",
   fields: [
-    defineField({ name: "orgId", title: "Organization ID", type: "string", validation: (r) => r.required() }),
-    defineField({ name: "organization", title: "Organization", type: "reference", to: [{ type: "organization" }], weak: true }),
-    defineField({ name: "amount", title: "Amount", type: "number", validation: (r) => r.required() }),
-    defineField({ name: "currency", title: "Currency", type: "string", initialValue: "INR" }),
+    defineField({
+      name: "orgId",
+      title: "Organization ID",
+      type: "string",
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      name: "organization",
+      title: "Organization",
+      type: "reference",
+      to: [{ type: "organization" }],
+      weak: true,
+    }),
+    defineField({
+      name: "amount",
+      title: "Amount",
+      type: "number",
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      name: "currency",
+      title: "Currency",
+      type: "string",
+      initialValue: "INR",
+    }),
     defineField({
       name: "paymentMethod",
       title: "Payment Method",
@@ -512,7 +624,11 @@ export const paymentRecord = defineType({
       options: { list: ["upi", "bank_transfer", "wire", "cash"] },
       initialValue: "upi",
     }),
-    defineField({ name: "utrNumber", title: "UTR / Transaction Reference", type: "string" }),
+    defineField({
+      name: "utrNumber",
+      title: "UTR / Transaction Reference",
+      type: "string",
+    }),
     defineField({
       name: "status",
       title: "Status",
@@ -520,10 +636,19 @@ export const paymentRecord = defineType({
       options: { list: ["pending", "approved", "rejected"] },
       initialValue: "pending",
     }),
-    defineField({ name: "billingMonths", title: "Billing Extension (Months)", type: "number", initialValue: 1 }),
+    defineField({
+      name: "billingMonths",
+      title: "Billing Extension (Months)",
+      type: "number",
+      initialValue: 1,
+    }),
     defineField({ name: "submittedBy", title: "Submitted By", type: "string" }),
     defineField({ name: "notes", title: "Notes", type: "text", rows: 3 }),
-    defineField({ name: "submittedAt", title: "Submitted At", type: "datetime" }),
+    defineField({
+      name: "submittedAt",
+      title: "Submitted At",
+      type: "datetime",
+    }),
     defineField({ name: "verifiedAt", title: "Verified At", type: "datetime" }),
   ],
 });

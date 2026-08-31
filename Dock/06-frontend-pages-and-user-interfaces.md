@@ -3,6 +3,7 @@
 ## 1. Overview & Navigation Architecture
 
 Vetra’s frontend is constructed with the **Next.js 16 App Router**, **React 19.2 (with React Compiler)**, and styled using **Tailwind CSS v4** following the strict design rules outlined in `docs/design-language.md`:
+
 - **Color Means Something**: Ink (`primary`) for main buttons; Stage ramp (`stage-applied` … `stage-rejected`) exclusively for pipeline states; Violet (`ai`, `ai-foreground`, `ai-soft`) **exclusively** for AI features (Ask Vetra, tool receipts, semantic sourcing).
 - **Light Craft-ATS Aesthetics**: High-density typography (13-14px body), 36-44px table rows, hairline borders, and surface depth instead of heavy box-shadows.
 
@@ -55,9 +56,11 @@ app/
 ## 3. Recruiter Workspace Pages Deep-Dive
 
 ### 3.1 Today Triage Queue (`app/dashboard/page.tsx`)
-The home view for recruiters. Rather than showing passive dashboard charts, it acts as an **action-oriented triage queue** answering: *"What will hurt the agency first if I don't handle it today?"*
+
+The home view for recruiters. Rather than showing passive dashboard charts, it acts as an **action-oriented triage queue** answering: _"What will hurt the agency first if I don't handle it today?"_
 
 #### The Three Urgency Buckets:
+
 1. **Overdue / Stalled**:
    - Offers out without reply for > 5 days.
    - Completed interviews with no written debrief logged.
@@ -70,6 +73,7 @@ The home view for recruiters. Rather than showing passive dashboard charts, it a
    - Resumes submitted to client awaiting hiring manager feedback.
 
 #### Desk Vitals (Right Rail):
+
 - **Stage Mix Bar**: Visual distribution of candidates currently in `applied`, `screening`, `interviewing`, and `offer`.
 - **Conversion Metrics**: Automatic calculation of `Screen → Interview %` and `Interview → Offer %`.
 - **Clients to Update**: Identifies hiring managers who have had zero movement on their searches for > 6 days.
@@ -78,7 +82,9 @@ The home view for recruiters. Rather than showing passive dashboard charts, it a
 ---
 
 ### 3.2 Master Pipeline Floor (`app/dashboard/pipeline/page.tsx`)
+
 A cross-client, panoramic drag-and-drop Kanban board showing every active application across the agency.
+
 - **Optimistic Stage Moves**: Powered by `@dnd-kit/core`. Dropping a card in a new column updates UI instantly without waiting for network round-trips.
 - **Filter Controls**:
   - Filter by Client Company.
@@ -88,7 +94,9 @@ A cross-client, panoramic drag-and-drop Kanban board showing every active applic
 ---
 
 ### 3.3 The Client Ledger (`app/dashboard/companies/page.tsx`)
+
 Recruiters don't just manage jobs—they manage commercial relationships. The Ledger presents client companies as expandable ledger rows with a **computed relationship promise**:
+
 - `"Offer chasing reply"` (Danger): Offer extended > 5 days ago with no answer.
 - `"Needs an update"` (Danger): Client hasn't had communication in > 10 days.
 - `"Going quiet"` (Warning): No activity for 6–9 days.
@@ -99,25 +107,31 @@ Recruiters don't just manage jobs—they manage commercial relationships. The Le
 ---
 
 ### 3.4 Roles & Search Timeline (`app/dashboard/jobs/page.tsx`)
+
 Provides two viewing modes for the agency's open and closed searches:
+
 1. **Grid View**: Displays job cards with client name, seniority, total candidate count, stale count, and a stacked `StageMixBar`.
 2. **Pure-CSS Gantt Timeline View (`JobsGantt`)**: Visualizes active searches on a chronological grid from the day each role was opened to today, color-tinted to match the client's initial avatar.
 
 ---
 
 ### 3.5 Role Detail & In-Board Kanban (`app/dashboard/jobs/[id]/page.tsx`)
+
 The dedicated operating board for a specific role search:
+
 - Contains an in-board Kanban board scoped exclusively to candidates applied to this role.
 - **In-Board Semantic Match %**: Automatically scores candidates on the board against the job brief using Sanity embeddings, displaying violet match percentages on card headers.
 - **Action Buttons**:
-  - *"Add candidate"*: Search existing talent pool to pull into this job.
-  - *"Source candidates"*: Opens the AI Sourcing screen.
-  - *"Close Job / Reopen Job"*: Toggles active status.
+  - _"Add candidate"_: Search existing talent pool to pull into this job.
+  - _"Source candidates"_: Opens the AI Sourcing screen.
+  - _"Close Job / Reopen Job"_: Toggles active status.
 
 ---
 
 ### 3.6 One-Click AI Sourcing (`app/dashboard/jobs/[id]/source/page.tsx`)
+
 Matches the job requisition against the agency's entire talent pool using `text::semanticSimilarity` over `cvText`:
+
 - Scores the pool in real time without making costly external LLM calls.
 - Shows candidate cards ranked by contrast-stretched match strength (e.g., 94%, 88%, 76%).
 - Clicking **"Add to pipeline"** creates an `application` record directly at the `"applied"` stage.
@@ -125,7 +139,9 @@ Matches the job requisition against the agency's entire talent pool using `text:
 ---
 
 ### 3.7 Candidate 360 Dossier (`app/dashboard/candidates/[id]/page.tsx`)
+
 The comprehensive profile view for a candidate:
+
 - **Left Column**: Contact details, headline, source tag, skills badges, and full raw `cvText` viewer.
 - **Right Column (Applications & Debriefs)**:
   - Active and past applications across jobs.
@@ -137,7 +153,9 @@ The comprehensive profile view for a candidate:
 ---
 
 ### 3.8 Direct UPI & Subscription Billing (`app/dashboard/billing/page.tsx`)
+
 Allows agencies to view and renew their workspace subscription:
+
 - Displays active plan tier (`Pro Desk` / `Scale Agency`), validity date, and expiration alerts.
 - Renders direct Indian UPI payment details (VPA, QR Code, IFSC, Account Number) with one-click copy buttons.
 - Recruiter submits their 12-digit UPI UTR / Bank Reference Number after transferring funds.
@@ -146,7 +164,9 @@ Allows agencies to view and renew their workspace subscription:
 ---
 
 ### 3.9 Team & Quota Management (`app/dashboard/org/[[...rest]]/page.tsx`)
+
 Enables the agency administrator to manage recruiter seats:
+
 - Visual quota cards: Recruiter seats used (e.g. `2 / 5 Seats`), candidate count, storage tracking.
 - Recruiter list table with roles (`Agency Admin` vs `Recruiter`).
 - **"Add Teammate"** dialog to provision new recruiter login credentials.
@@ -156,6 +176,7 @@ Enables the agency administrator to manage recruiter seats:
 ## 4. Super Admin Console Pages (`app/admin/`)
 
 Accessible via the `admin.*` subdomain or `/admin`:
+
 - **`app/admin/login/page.tsx`**: Dedicated admin credentials login using `vetra_admin_session`.
 - **`app/admin/organizations/page.tsx`**: Multi-tenant directory listing all agency workspaces, active plans, candidate counts, and expiration dates.
 - **`app/admin/organizations/[id]/page.tsx`**: Agency management interface to adjust plan tiers, edit granular feature flags, modify seat quotas, reset recruiter passwords, or **impersonate the workspace**.

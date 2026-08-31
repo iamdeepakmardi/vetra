@@ -58,7 +58,8 @@ export const application = defineType({
       name: "offerAmount",
       title: "Offer amount",
       type: "string",
-      description: "Free text (e.g. £68,000) so currency and format stay the agency's",
+      description:
+        "Free text (e.g. £68,000) so currency and format stay the agency's",
     }),
     defineField({
       name: "offerSentAt",
@@ -70,7 +71,8 @@ export const application = defineType({
       title: "Offer note",
       type: "text",
       rows: 2,
-      description: "Terms, deadline, competing offers — anything the client should know",
+      description:
+        "Terms, deadline, competing offers — anything the client should know",
     }),
   ],
   preview: {

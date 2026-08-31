@@ -112,7 +112,12 @@ function Peek({
         >
           Open full record
         </Link>
-        <Button variant="ghost" size="icon" aria-label="Close" onClick={onClose}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Close"
+          onClick={onClose}
+        >
           <X className="size-4" />
         </Button>
       </div>
@@ -199,10 +204,21 @@ function Peek({
           {[
             { label: "Role", value: peek.role },
             { label: "Client", value: peek.client },
-            { label: "In pipeline", value: `${peek.daysInPipeline} days`, mono: true },
+            {
+              label: "In pipeline",
+              value: `${peek.daysInPipeline} days`,
+              mono: true,
+            },
             { label: "Source", value: peek.source ?? "—" },
             ...(peek.offerAmount
-              ? [{ label: "Offer", value: peek.offerAmount, mono: true, offer: true }]
+              ? [
+                  {
+                    label: "Offer",
+                    value: peek.offerAmount,
+                    mono: true,
+                    offer: true,
+                  },
+                ]
               : []),
           ].map((fact) => (
             <div key={fact.label}>
@@ -211,7 +227,9 @@ function Peek({
                 className={cn(
                   "mt-0.5 text-[12.5px] font-medium",
                   fact.mono && "font-mono font-normal tabular-nums",
-                  "offer" in fact && fact.offer && "text-stage-offer font-medium",
+                  "offer" in fact &&
+                    fact.offer &&
+                    "text-stage-offer font-medium",
                 )}
               >
                 {fact.value}
@@ -271,14 +289,18 @@ function Peek({
             <div className="mt-2 flex flex-col items-start gap-1.5">
               <button
                 type="button"
-                onClick={() => askVetra(`Summarize ${peek.name}'s interview feedback`)}
+                onClick={() =>
+                  askVetra(`Summarize ${peek.name}'s interview feedback`)
+                }
                 className="text-ai/90 hover:text-ai cursor-pointer font-mono text-[11px]"
               >
                 Summarize {peek.name}&apos;s interview feedback
               </button>
               <button
                 type="button"
-                onClick={() => askVetra(`Which open roles fit ${peek.name} best?`)}
+                onClick={() =>
+                  askVetra(`Which open roles fit ${peek.name} best?`)
+                }
                 className="text-ai/90 hover:text-ai cursor-pointer font-mono text-[11px]"
               >
                 Which open roles fit {peek.name} best?
@@ -287,7 +309,10 @@ function Peek({
           ) : (
             <p className="text-muted-foreground mt-2 text-xs">
               The AI Talent Agent is on Pro —{" "}
-              <Link href="/dashboard/billing" className="text-ai underline underline-offset-2">
+              <Link
+                href="/dashboard/billing"
+                className="text-ai underline underline-offset-2"
+              >
                 see plans
               </Link>
               .
@@ -352,10 +377,16 @@ export function TodayQueue({
                     <Sparkles className="size-3" />
                   </span>
                 ) : (
-                  <InitialsChip name={item.name} src={item.avatarUrl} size="sm" />
+                  <InitialsChip
+                    name={item.name}
+                    src={item.avatarUrl}
+                    size="sm"
+                  />
                 )}
-                <div className="w-[200px] min-w-0 shrink-0">
-                  <p className="truncate text-[13px] font-medium">{item.name}</p>
+                <div className="flex-1 min-w-[120px] sm:w-[200px] sm:flex-none sm:shrink-0">
+                  <p className="truncate text-[13px] font-medium">
+                    {item.name}
+                  </p>
                   <p className="text-muted-foreground truncate text-[11.5px]">
                     {item.sub}
                   </p>
@@ -366,7 +397,9 @@ export function TodayQueue({
                   <span
                     className={cn(
                       "inline-flex shrink-0 items-center rounded-md px-1.5 py-0.5 text-xs font-medium",
-                      isAi ? "bg-ai-soft text-ai" : "bg-muted text-muted-foreground",
+                      isAi
+                        ? "bg-ai-soft text-ai"
+                        : "bg-muted text-muted-foreground",
                     )}
                   >
                     {isAi ? "Sourcing" : "Role"}

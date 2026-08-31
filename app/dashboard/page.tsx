@@ -132,7 +132,11 @@ export default async function TodayPage() {
     );
   }
 
-  function peekFor(app: AppRow, title: string | null, body: string | null): PeekData {
+  function peekFor(
+    app: AppRow,
+    title: string | null,
+    body: string | null,
+  ): PeekData {
     const ivs = interviewsByApp.get(app._id) ?? [];
     return {
       candidateId: app.candidateId ?? "",
@@ -205,7 +209,11 @@ export default async function TodayPage() {
         actionLabel: "Chase offer",
         ageLabel: `${d}d`,
         ageTone: "danger",
-        peek: peekFor(app, `Blocked ${d} days`, `${reason} The client is waiting on an answer before the role can close.`),
+        peek: peekFor(
+          app,
+          `Blocked ${d} days`,
+          `${reason} The client is waiting on an answer before the role can close.`,
+        ),
       });
     } else if (app.stage === "interviewing" && debriefMissing) {
       const dd = daysSince(lastDone.scheduledAt);
@@ -217,7 +225,11 @@ export default async function TodayPage() {
         actionLabel: "Log debrief",
         ageLabel: `${dd}d`,
         ageTone: "danger",
-        peek: peekFor(app, `Blocked ${dd} days`, `${reason} The client can't decide until the feedback lands.`),
+        peek: peekFor(
+          app,
+          `Blocked ${dd} days`,
+          `${reason} The client can't decide until the feedback lands.`,
+        ),
       });
     } else if (app.stage === "screening" && d > 14) {
       const reason = `${d} days in screening — decide or release.`;
@@ -325,7 +337,8 @@ export default async function TodayPage() {
       name: thinJob.title,
       sub: thinJob.companyName ?? "—",
       stage: null,
-      reason: "Ask Vetra to shortlist matches for this brief from your existing pool.",
+      reason:
+        "Ask Vetra to shortlist matches for this brief from your existing pool.",
       actionLabel: "Review matches",
       href: `/dashboard/jobs/${thinJob._id}`,
       ageLabel: "",
@@ -382,12 +395,18 @@ export default async function TodayPage() {
   const maxCount = Math.max(1, ...Object.values(counts));
   const hired = stageCount("hired");
   const pastScreening = counts.interviewing + counts.offer + hired;
-  const screenConv = counts.screening + pastScreening > 0
-    ? Math.round((pastScreening / (counts.screening + pastScreening)) * 100)
-    : 0;
-  const offerConv = counts.interviewing + counts.offer + hired > 0
-    ? Math.round(((counts.offer + hired) / (counts.interviewing + counts.offer + hired)) * 100)
-    : 0;
+  const screenConv =
+    counts.screening + pastScreening > 0
+      ? Math.round((pastScreening / (counts.screening + pastScreening)) * 100)
+      : 0;
+  const offerConv =
+    counts.interviewing + counts.offer + hired > 0
+      ? Math.round(
+          ((counts.offer + hired) /
+            (counts.interviewing + counts.offer + hired)) *
+            100,
+        )
+      : 0;
 
   const weekMoves = apps.filter(
     (app) => app.stageUpdatedAt && daysSince(app.stageUpdatedAt) < 7,
@@ -451,203 +470,207 @@ export default async function TodayPage() {
 
       {/* Container query: stacks when the dock (or anything) narrows the page */}
       <div className="@container mt-3">
-      <div className="grid grid-cols-1 gap-8 @5xl:grid-cols-[minmax(0,1fr)_296px] @5xl:gap-0">
-        {/* ── The queue ── */}
-        <div className="min-w-0 @5xl:pr-6">
-          {needAction === 0 ? (
-            <div className="border-t px-1 py-14">
-              <p className="text-[15px] font-semibold">Nothing is overdue.</p>
-              <p className="text-muted-foreground mt-2 max-w-md text-[13px] leading-relaxed">
-                {waiting.length > 0
-                  ? `${waiting.length} thing${waiting.length === 1 ? " is" : "s are"} with clients or candidates. The queue refills as work ages — so the honest next move is putting more people in.`
-                  : "The queue refills as work ages — so the honest next move is putting more people in."}
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <Button
-                  size="sm"
-                  nativeButton={false}
-                  render={<Link href="/dashboard/candidates/new" />}
-                >
-                  Add a candidate
-                </Button>
-                {aiAllowed && thinJob ? (
+        <div className="grid grid-cols-1 gap-8 @5xl:grid-cols-[minmax(0,1fr)_296px] @5xl:gap-0">
+          {/* ── The queue ── */}
+          <div className="min-w-0 @5xl:pr-6">
+            {needAction === 0 ? (
+              <div className="border-t px-1 py-14">
+                <p className="text-[15px] font-semibold">Nothing is overdue.</p>
+                <p className="text-muted-foreground mt-2 max-w-md text-[13px] leading-relaxed">
+                  {waiting.length > 0
+                    ? `${waiting.length} thing${waiting.length === 1 ? " is" : "s are"} with clients or candidates. The queue refills as work ages — so the honest next move is putting more people in.`
+                    : "The queue refills as work ages — so the honest next move is putting more people in."}
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    nativeButton={false}
+                    render={<Link href="/dashboard/candidates/new" />}
+                  >
+                    Add a candidate
+                  </Button>
+                  {aiAllowed && thinJob ? (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="border-ai/35 text-ai hover:text-ai"
+                      nativeButton={false}
+                      render={<Link href={`/dashboard/jobs/${thinJob._id}`} />}
+                    >
+                      <Sparkles className="size-3.5" />
+                      Source for an open role
+                    </Button>
+                  ) : null}
                   <Button
                     size="sm"
                     variant="outline"
-                    className="border-ai/35 text-ai hover:text-ai"
                     nativeButton={false}
-                    render={<Link href={`/dashboard/jobs/${thinJob._id}`} />}
+                    render={<Link href="/dashboard/jobs" />}
                   >
-                    <Sparkles className="size-3.5" />
-                    Source for an open role
+                    Open the roles
                   </Button>
+                </div>
+                {groups.length > 0 ? (
+                  <div className="mt-10">
+                    <TodayQueue groups={groups} aiAllowed={aiAllowed} />
+                  </div>
                 ) : null}
-                <Button
-                  size="sm"
-                  variant="outline"
-                  nativeButton={false}
-                  render={<Link href="/dashboard/jobs" />}
-                >
-                  Open the roles
-                </Button>
               </div>
-              {groups.length > 0 ? (
-                <div className="mt-10">
-                  <TodayQueue groups={groups} aiAllowed={aiAllowed} />
-                </div>
-              ) : null}
-            </div>
-          ) : (
-            <TodayQueue groups={groups} aiAllowed={aiAllowed} />
-          )}
-        </div>
-
-        {/* ── Right rail: the desk's vitals ── */}
-        <aside className="@5xl:border-l @5xl:pl-6">
-          <div className="border-b pb-5">
-            <p className="text-muted-foreground font-mono text-[10px] tracking-[0.14em] uppercase">
-              Pipeline
-            </p>
-            <div className="mt-3 flex flex-col gap-2.5">
-              {railStages.map((stage) => (
-                <div key={stage.key} className="flex items-center gap-2.5">
-                  <span className="text-muted-foreground w-[74px] shrink-0 text-xs">
-                    {stage.label}
-                  </span>
-                  <span className="bg-muted flex h-1.5 flex-1 overflow-hidden rounded-full">
-                    <span
-                      className={cn("rounded-full", STAGE_BG[stage.key])}
-                      style={{
-                        width: `${Math.round((counts[stage.key] / maxCount) * 100)}%`,
-                      }}
-                    />
-                  </span>
-                  <span className="w-5 shrink-0 text-right font-mono text-xs tabular-nums">
-                    {counts[stage.key]}
-                  </span>
-                </div>
-              ))}
-            </div>
-            <div className="mt-4 flex flex-col gap-1.5 border-t border-dashed pt-3">
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground text-xs">
-                  Screen → interview
-                </span>
-                <span className="font-mono text-xs tabular-nums">
-                  {screenConv}%
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground text-xs">
-                  Interview → offer
-                </span>
-                <span className="font-mono text-xs tabular-nums">
-                  {offerConv}%
-                </span>
-              </div>
-            </div>
+            ) : (
+              <TodayQueue groups={groups} aiAllowed={aiAllowed} />
+            )}
           </div>
 
-          <div className="border-b py-5">
-            <p className="text-muted-foreground font-mono text-[10px] tracking-[0.14em] uppercase">
-              Last 7 days
-            </p>
-            <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3.5">
-              {[
-                { value: weekMoves, label: "stage moves" },
-                { value: weekDebriefs, label: "debriefs logged" },
-                { value: counts.offer, label: "offers out" },
-                { value: wentStale, label: "went stale", warn: wentStale > 0 },
-              ].map((stat) => (
-                <div key={stat.label}>
-                  <p
-                    className={cn(
-                      "font-mono text-lg font-medium tabular-nums",
-                      stat.warn && "text-stage-offer",
-                    )}
-                  >
-                    {stat.value}
-                  </p>
-                  <p className="text-muted-foreground text-[11.5px]">
-                    {stat.label}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {clientsToUpdate.length > 0 ? (
-            <div className="border-b py-5">
+          {/* ── Right rail: the desk's vitals ── */}
+          <aside className="@5xl:border-l @5xl:pl-6">
+            <div className="border-b pb-5">
               <p className="text-muted-foreground font-mono text-[10px] tracking-[0.14em] uppercase">
-                Clients to update
+                Pipeline
               </p>
-              <div className="mt-2.5 flex flex-col gap-2">
-                {clientsToUpdate.map(([client, d]) => (
-                  <div key={client} className="flex items-center gap-2">
-                    <InitialsChip name={client} size="sm" />
-                    <span className="min-w-0 flex-1 truncate text-[12.5px]">
-                      {client}
+              <div className="mt-3 flex flex-col gap-2.5">
+                {railStages.map((stage) => (
+                  <div key={stage.key} className="flex items-center gap-2.5">
+                    <span className="text-muted-foreground w-[74px] shrink-0 text-xs">
+                      {stage.label}
                     </span>
-                    <span
-                      className={cn(
-                        "font-mono text-[11px] tabular-nums",
-                        d > 10
-                          ? "text-rose-700"
-                          : d > 6
-                            ? "text-stage-offer"
-                            : "text-muted-foreground",
-                      )}
-                    >
-                      {d}d
+                    <span className="bg-muted flex h-1.5 flex-1 overflow-hidden rounded-full">
+                      <span
+                        className={cn("rounded-full", STAGE_BG[stage.key])}
+                        style={{
+                          width: `${Math.round((counts[stage.key] / maxCount) * 100)}%`,
+                        }}
+                      />
+                    </span>
+                    <span className="w-5 shrink-0 text-right font-mono text-xs tabular-nums">
+                      {counts[stage.key]}
                     </span>
                   </div>
                 ))}
               </div>
-              {aiAllowed ? (
-                <AskChip
-                  prompt={`Summarize this week's activity for ${clientsToUpdate[0][0]}`}
-                  className="mt-3"
-                />
-              ) : null}
+              <div className="mt-4 flex flex-col gap-1.5 border-t border-dashed pt-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground text-xs">
+                    Screen → interview
+                  </span>
+                  <span className="font-mono text-xs tabular-nums">
+                    {screenConv}%
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground text-xs">
+                    Interview → offer
+                  </span>
+                  <span className="font-mono text-xs tabular-nums">
+                    {offerConv}%
+                  </span>
+                </div>
+              </div>
             </div>
-          ) : null}
 
-          <div className="py-5">
-            <div className="border-ai/25 rounded-lg border p-3">
-              <p className="text-ai flex items-center gap-1.5 text-xs font-semibold">
-                <Sparkles className="size-3" />
-                Ask from anywhere
+            <div className="border-b py-5">
+              <p className="text-muted-foreground font-mono text-[10px] tracking-[0.14em] uppercase">
+                Last 7 days
               </p>
-              {aiAllowed ? (
-                <>
-                  <p className="text-muted-foreground mt-1.5 text-xs leading-relaxed">
-                    One box for questions and commands — these run for real:
-                  </p>
-                  <div className="mt-2.5 flex flex-col items-start gap-1.5">
-                    <AskChip prompt="Who gave strong system-design answers?" />
-                    <AskChip prompt="Which roles are going stale?" />
+              <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3.5">
+                {[
+                  { value: weekMoves, label: "stage moves" },
+                  { value: weekDebriefs, label: "debriefs logged" },
+                  { value: counts.offer, label: "offers out" },
+                  {
+                    value: wentStale,
+                    label: "went stale",
+                    warn: wentStale > 0,
+                  },
+                ].map((stat) => (
+                  <div key={stat.label}>
+                    <p
+                      className={cn(
+                        "font-mono text-lg font-medium tabular-nums",
+                        stat.warn && "text-stage-offer",
+                      )}
+                    >
+                      {stat.value}
+                    </p>
+                    <p className="text-muted-foreground text-[11.5px]">
+                      {stat.label}
+                    </p>
                   </div>
-                </>
-              ) : (
-                <>
-                  <p className="text-muted-foreground mt-1.5 text-xs leading-relaxed">
-                    Ask questions across every CV and debrief your agency has
-                    logged — on Pro.
-                  </p>
-                  <Button
-                    size="sm"
-                    className="bg-ai text-ai-foreground hover:bg-ai/90 mt-2.5"
-                    nativeButton={false}
-                    render={<Link href="/dashboard/billing" />}
-                  >
-                    See plans
-                  </Button>
-                </>
-              )}
+                ))}
+              </div>
             </div>
-          </div>
-        </aside>
-      </div>
+
+            {clientsToUpdate.length > 0 ? (
+              <div className="border-b py-5">
+                <p className="text-muted-foreground font-mono text-[10px] tracking-[0.14em] uppercase">
+                  Clients to update
+                </p>
+                <div className="mt-2.5 flex flex-col gap-2">
+                  {clientsToUpdate.map(([client, d]) => (
+                    <div key={client} className="flex items-center gap-2">
+                      <InitialsChip name={client} size="sm" />
+                      <span className="min-w-0 flex-1 truncate text-[12.5px]">
+                        {client}
+                      </span>
+                      <span
+                        className={cn(
+                          "font-mono text-[11px] tabular-nums",
+                          d > 10
+                            ? "text-rose-700"
+                            : d > 6
+                              ? "text-stage-offer"
+                              : "text-muted-foreground",
+                        )}
+                      >
+                        {d}d
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                {aiAllowed ? (
+                  <AskChip
+                    prompt={`Summarize this week's activity for ${clientsToUpdate[0][0]}`}
+                    className="mt-3"
+                  />
+                ) : null}
+              </div>
+            ) : null}
+
+            <div className="py-5">
+              <div className="border-ai/25 rounded-lg border p-3">
+                <p className="text-ai flex items-center gap-1.5 text-xs font-semibold">
+                  <Sparkles className="size-3" />
+                  Ask from anywhere
+                </p>
+                {aiAllowed ? (
+                  <>
+                    <p className="text-muted-foreground mt-1.5 text-xs leading-relaxed">
+                      One box for questions and commands — these run for real:
+                    </p>
+                    <div className="mt-2.5 flex flex-col items-start gap-1.5">
+                      <AskChip prompt="Who gave strong system-design answers?" />
+                      <AskChip prompt="Which roles are going stale?" />
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-muted-foreground mt-1.5 text-xs leading-relaxed">
+                      Ask questions across every CV and debrief your agency has
+                      logged — on Pro.
+                    </p>
+                    <Button
+                      size="sm"
+                      className="bg-ai text-ai-foreground hover:bg-ai/90 mt-2.5"
+                      nativeButton={false}
+                      render={<Link href="/dashboard/billing" />}
+                    >
+                      See plans
+                    </Button>
+                  </>
+                )}
+              </div>
+            </div>
+          </aside>
+        </div>
       </div>
     </div>
   );

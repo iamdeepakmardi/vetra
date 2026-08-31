@@ -7,7 +7,7 @@
   "minify": true,
   "assets": {
     "directory": ".open-next/assets",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
   },
   "vars": {
     "NEXT_PUBLIC_SANITY_PROJECT_ID": "lear7f32",
@@ -19,6 +19,6 @@
     "SESSION_SECRET": "vetra_super_secret_session_key_cloudflare_2026_agency",
     "GEMINI_API_KEY": "AQ.Ab8RN6KPQ--I21VHYI07JdR8el6B-TjXlfSKZWCl49Gi2p31xw",
     "GOOGLE_GENERATIVE_AI_API_KEY": "AQ.Ab8RN6KPQ--I21VHYI07JdR8el6B-TjXlfSKZWCl49Gi2p31xw",
-    "GEMINI_MODEL": "gemini-3.5-flash-lite"
-  }
+    "GEMINI_MODEL": "gemini-3.5-flash-lite",
+  },
 }

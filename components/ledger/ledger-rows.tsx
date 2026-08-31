@@ -69,13 +69,13 @@ export function LedgerRows({
   return (
     <div className="border-t">
       {/* Column header */}
-      <div className="text-muted-foreground/80 flex h-9 items-center gap-3 border-b px-1 font-mono text-[10px] tracking-[0.13em] uppercase">
-        <span className="w-[210px]">Client</span>
-        <span className="w-14 text-right">Roles</span>
-        <span className="w-14 text-right">In play</span>
+      <div className="text-muted-foreground/80 flex h-9 items-center gap-2 sm:gap-3 border-b px-1 font-mono text-[10px] tracking-[0.13em] uppercase">
+        <span className="flex-1 min-w-[140px] sm:w-[210px] sm:flex-none">Client</span>
+        <span className="w-11 sm:w-14 text-right">Roles</span>
+        <span className="w-12 sm:w-14 text-right">In play</span>
         <span className="hidden flex-1 md:block">Where they are</span>
         <span className="hidden w-24 lg:block">Last spoke</span>
-        <span className="w-[120px]">Promise</span>
+        <span className="hidden sm:inline-block w-[110px] sm:w-[120px]">Promise</span>
       </div>
 
       {rows.map((row) => {
@@ -86,12 +86,12 @@ export function LedgerRows({
             <div
               onClick={() => setOpenId(open ? null : row.id)}
               className={cn(
-                "hover:bg-muted/40 flex h-[52px] cursor-pointer items-center gap-3 border-b px-1 transition-colors",
+                "hover:bg-muted/40 flex h-[52px] cursor-pointer items-center gap-2 sm:gap-3 border-b px-1 transition-colors",
                 open && "bg-muted/50",
                 dormant && "opacity-70",
               )}
             >
-              <div className="flex w-[210px] min-w-0 items-center gap-2.5">
+              <div className="flex flex-1 min-w-[140px] sm:w-[210px] sm:flex-none items-center gap-2 sm:gap-2.5">
                 <ChevronRight
                   className={cn(
                     "text-muted-foreground size-3.5 shrink-0 transition-transform",
@@ -99,7 +99,7 @@ export function LedgerRows({
                   )}
                 />
                 <InitialsChip name={row.name} size="sm" />
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <Link
                     href={`/dashboard/companies/${row.id}`}
                     onClick={(e) => e.stopPropagation()}
@@ -114,7 +114,7 @@ export function LedgerRows({
               </div>
               <span
                 className={cn(
-                  "font-display w-14 text-right text-base font-semibold tabular-nums",
+                  "font-display w-11 sm:w-14 text-right text-base font-semibold tabular-nums",
                   dormant && "text-muted-foreground",
                 )}
               >
@@ -122,7 +122,7 @@ export function LedgerRows({
               </span>
               <span
                 className={cn(
-                  "font-display w-14 text-right text-base font-semibold tabular-nums",
+                  "font-display w-12 sm:w-14 text-right text-base font-semibold tabular-nums",
                   dormant && "text-muted-foreground",
                 )}
               >
@@ -143,7 +143,12 @@ export function LedgerRows({
               >
                 {lastSpokeLabel(row.lastSpokeDays)}
               </span>
-              <span className={cn("w-[120px] truncate text-xs", TONE_TEXT[row.promise.tone])}>
+              <span
+                className={cn(
+                  "hidden sm:inline-block w-[110px] sm:w-[120px] truncate text-xs",
+                  TONE_TEXT[row.promise.tone],
+                )}
+              >
                 {row.promise.label}
               </span>
             </div>
@@ -164,19 +169,24 @@ export function LedgerRows({
                         {row.searches.map((search) => (
                           <div
                             key={search.id}
-                            className="bg-card flex min-h-[52px] flex-wrap items-center gap-x-3 gap-y-1.5 px-3.5 py-2"
+                            className="bg-card flex min-h-[52px] flex-wrap items-center gap-x-3 gap-y-2 px-3.5 py-2.5"
                           >
-                            <div className="w-[190px] min-w-0">
+                            <div className="w-full sm:w-[190px] min-w-0">
                               <p className="truncate text-[13px] font-medium">
                                 {search.title}
                               </p>
                               <p className="text-muted-foreground truncate text-[11.5px]">
                                 Opened {search.ageDays}d ago
-                                {search.salaryRange ? ` · ${search.salaryRange}` : ""}
+                                {search.salaryRange
+                                  ? ` · ${search.salaryRange}`
+                                  : ""}
                               </p>
                             </div>
                             <div className="hidden w-32 sm:block">
-                              <StageMixBar counts={search.mix} className="h-[7px] gap-px" />
+                              <StageMixBar
+                                counts={search.mix}
+                                className="h-[7px] gap-px"
+                              />
                             </div>
                             <span className="font-display w-16 text-[15px] font-semibold tabular-nums">
                               {search.inPlay}
@@ -192,7 +202,9 @@ export function LedgerRows({
                               size="sm"
                               className="h-[26px] px-2.5 text-xs"
                               nativeButton={false}
-                              render={<Link href={`/dashboard/jobs/${search.id}`} />}
+                              render={
+                                <Link href={`/dashboard/jobs/${search.id}`} />
+                              }
                             >
                               Open
                             </Button>
@@ -208,7 +220,10 @@ export function LedgerRows({
                         </p>
                         <div className="mt-2 flex flex-col gap-1.5">
                           {row.activity.map((item, i) => (
-                            <div key={i} className="flex items-baseline gap-2.5">
+                            <div
+                              key={i}
+                              className="flex items-baseline gap-2.5"
+                            >
                               <span className="text-muted-foreground w-16 shrink-0 font-mono text-[11.5px] tabular-nums">
                                 {item.date}
                               </span>

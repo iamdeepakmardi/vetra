@@ -20,7 +20,10 @@ export function WorkspaceBadge({
             {orgName}
           </span>
         </div>
-        <Badge variant="outline" className="text-[9.5px] uppercase font-mono px-1.5 py-0 shrink-0">
+        <Badge
+          variant="outline"
+          className="text-[9.5px] uppercase font-mono px-1.5 py-0 shrink-0"
+        >
           {plan || "PRO"}
         </Badge>
       </div>
