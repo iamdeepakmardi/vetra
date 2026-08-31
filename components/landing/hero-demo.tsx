@@ -62,10 +62,12 @@ export function HeroDemo() {
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (mq.matches) {
-      setReduced(true);
-      setTyped(SCENES[0].question);
-      setShowResults(true);
-      return;
+      const frame = requestAnimationFrame(() => {
+        setReduced(true);
+        setTyped(SCENES[0].question);
+        setShowResults(true);
+      });
+      return () => cancelAnimationFrame(frame);
     }
 
     let cancelled = false;

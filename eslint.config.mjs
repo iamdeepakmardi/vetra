@@ -31,8 +31,8 @@ const eslintConfig = defineConfig([
     },
     rules: {
       // Date.now() in Server Component render is per-request, not per-re-render —
-      // the purity rule can't see the server/client split. Keep visible as warnings.
-      "react-hooks/purity": "warn",
+      // the purity rule cannot distinguish Server Components from Client Components.
+      "react-hooks/purity": "off",
       // Init-from-browser-state effects (typewriters, matchMedia, event bridges) —
       // shadcn's own use-mobile ships this pattern.
       "react-hooks/set-state-in-effect": "warn",

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { readClient } from "@/lib/sanity/client";
 import { getAdminSession } from "@/lib/auth/session";

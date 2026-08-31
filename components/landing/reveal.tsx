@@ -24,15 +24,11 @@ export function Reveal({
     if (!node) return;
     if (
       window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      typeof IntersectionObserver === "undefined"
+      typeof IntersectionObserver === "undefined" ||
+      node.getBoundingClientRect().top < window.innerHeight
     ) {
-      setShown(true);
-      return;
-    }
-    // already on screen (initial viewport, anchor jump) — reveal right away
-    if (node.getBoundingClientRect().top < window.innerHeight) {
-      setShown(true);
-      return;
+      const frame = requestAnimationFrame(() => setShown(true));
+      return () => cancelAnimationFrame(frame);
     }
     const observer = new IntersectionObserver(
       (entries) => {

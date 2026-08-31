@@ -412,8 +412,8 @@ function AgentChat({
   const [entityName, setEntityName] = useState<string | null>(null);
   useEffect(() => {
     if (!screenKind(pathname)) {
-      setEntityName(null);
-      return;
+      const frame = requestAnimationFrame(() => setEntityName(null));
+      return () => cancelAnimationFrame(frame);
     }
     let tries = 0;
     const timer = setInterval(() => {

@@ -24,11 +24,14 @@ type GanttJob = {
   applications: { stage: Stage; stageUpdatedAt: string }[];
 };
 
-function isStale(application: { stage: Stage; stageUpdatedAt: string }) {
+function isStale(
+  application: { stage: Stage; stageUpdatedAt: string },
+  now: number,
+) {
   if (application.stage === "hired" || application.stage === "rejected") {
     return false;
   }
-  const elapsed = Date.now() - new Date(application.stageUpdatedAt).getTime();
+  const elapsed = now - new Date(application.stageUpdatedAt).getTime();
   return Math.max(0, Math.floor(elapsed / DAY)) > 14;
 }
 
@@ -44,9 +47,13 @@ function tickLabel(time: number) {
  * today (closed roles end at their last pipeline activity). Pure CSS — bars
  * and gridlines are percentage-positioned along a shared date axis.
  */
-export function JobsGantt({ jobs }: { jobs: GanttJob[] }) {
-  const now = Date.now();
-
+export function JobsGantt({
+  jobs,
+  now,
+}: {
+  jobs: GanttJob[];
+  now: number;
+}) {
   const rows = jobs
     .map((job) => {
       const start = new Date(job.createdAt).getTime();
@@ -62,7 +69,7 @@ export function JobsGantt({ jobs }: { jobs: GanttJob[] }) {
         job,
         start,
         end,
-        staleCount: job.applications.filter(isStale).length,
+        staleCount: job.applications.filter((app) => isStale(app, now)).length,
       };
     })
     .sort((a, b) => a.start - b.start);

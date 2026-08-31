@@ -139,7 +139,7 @@ export default async function JobsPage({
           </Button>
         </div>
       ) : view === "timeline" ? (
-        <JobsGantt jobs={jobs} />
+        <JobsGantt jobs={jobs} now={Date.now()} />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {jobs.map((job) => {

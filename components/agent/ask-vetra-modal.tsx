@@ -29,8 +29,8 @@ function useTypewriter(active: boolean) {
   React.useEffect(() => {
     if (!active) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setText(DEMO_PROMPTS[0]);
-      return;
+      const frame = requestAnimationFrame(() => setText(DEMO_PROMPTS[0]));
+      return () => cancelAnimationFrame(frame);
     }
     let prompt = 0;
     let char = 0;

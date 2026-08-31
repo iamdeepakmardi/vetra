@@ -12,9 +12,7 @@ import {
   Check,
   Send,
   Loader2,
-  AlertCircle,
   Building,
-  CreditCard,
   Calendar,
 } from "lucide-react";
 
@@ -32,12 +30,14 @@ export function DirectUpiBilling({
   orgName,
   plan,
   validUntil,
+  daysLeft = null,
   isExpired,
   payments,
 }: {
   orgName: string;
   plan: string;
   validUntil: string | null;
+  daysLeft?: number | null;
   isExpired: boolean;
   payments: PaymentHistoryItem[];
 }) {
@@ -83,12 +83,6 @@ export function DirectUpiBilling({
       }
     });
   };
-
-  const daysLeft = validUntil
-    ? Math.ceil(
-        (new Date(validUntil).getTime() - Date.now()) / (1000 * 60 * 60 * 24),
-      )
-    : null;
 
   return (
     <div className="space-y-6 max-w-4xl">

@@ -6,7 +6,7 @@ import { LogOut } from "lucide-react";
 
 export function UserNav({
   user,
-  impersonatedBy,
+  impersonatedBy: _impersonatedBy,
 }: {
   user: { name: string; email: string; role: string };
   impersonatedBy?: string;

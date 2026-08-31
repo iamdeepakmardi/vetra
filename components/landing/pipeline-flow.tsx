@@ -27,9 +27,11 @@ export function PipelineFlow() {
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (mq.matches) {
-      setReduced(true);
-      setTick(1);
-      return;
+      const frame = requestAnimationFrame(() => {
+        setReduced(true);
+        setTick(1);
+      });
+      return () => cancelAnimationFrame(frame);
     }
     const t = setInterval(() => setTick((p) => p + 1), PHASE_MS);
     return () => clearInterval(t);

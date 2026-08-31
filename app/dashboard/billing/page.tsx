@@ -22,6 +22,12 @@ export default async function BillingPage() {
     { orgId },
   );
 
+  const daysLeft = org?.validUntil
+    ? Math.ceil(
+        (new Date(org.validUntil).getTime() - Date.now()) / (1000 * 60 * 60 * 24),
+      )
+    : null;
+
   return (
     <div className="flex flex-col gap-6 pb-6">
       <PageHeader
@@ -33,6 +39,7 @@ export default async function BillingPage() {
         orgName={org?.name || "Agency Workspace"}
         plan={org?.plan || "Pro Desk"}
         validUntil={org?.validUntil || null}
+        daysLeft={daysLeft}
         isExpired={isExpired}
         payments={payments}
       />
