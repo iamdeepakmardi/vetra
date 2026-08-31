@@ -30,7 +30,6 @@ async function main() {
     _type: "organization",
     name: "Deepak Agency",
     slug: "deepak-agency",
-    clerkOrgId: orgId,
     plan: "pro",
     subscriptionStatus: "active",
     validUntil: validUntil.toISOString(),

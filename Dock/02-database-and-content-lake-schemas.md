@@ -398,7 +398,6 @@ export const organization = defineType({
   fields: [
     defineField({ name: "name", title: "Agency Name", type: "string", validation: (r) => r.required() }),
     defineField({ name: "slug", title: "Workspace Slug", type: "string" }),
-    defineField({ name: "clerkOrgId", title: "System Org ID", type: "string" }),
     defineField({ name: "imageUrl", title: "Logo URL", type: "url" }),
     defineField({
       name: "plan",

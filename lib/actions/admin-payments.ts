@@ -24,7 +24,7 @@ export async function approvePayment(
 
   const orgDoc = orgDocId(payment.orgId);
   const currentOrg = await readClient.fetch<{ validUntil?: string | null } | null>(
-    `*[_type == "organization" && (_id == $orgDoc || clerkOrgId == $orgId)][0]{ validUntil }`,
+    `*[_type == "organization" && (_id == $orgDoc || slug == $orgId)][0]{ validUntil }`,
     { orgDoc, orgId: payment.orgId },
   );
 

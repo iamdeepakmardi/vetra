@@ -38,7 +38,7 @@ export async function getCachedOrg(orgId: string): Promise<OrgMetadata | null> {
 
   const docId = orgDocId(orgId);
   const data = await readClient.fetch<OrgMetadata | null>(
-    `*[_type == "organization" && (_id == $docId || clerkOrgId == $orgId || slug == $orgId)][0]{
+    `*[_type == "organization" && (_id == $docId || slug == $orgId)][0]{
       _id,
       name,
       slug,

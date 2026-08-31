@@ -65,8 +65,8 @@ export async function createClientOrganization(
 
   // Check if org already exists
   const existingOrg = await readClient.fetch<string | null>(
-    `*[_type == "organization" && (_id == $docId || slug == $slug || clerkOrgId == $orgId)][0]._id`,
-    { docId, slug, orgId },
+    `*[_type == "organization" && (_id == $docId || slug == $slug)][0]._id`,
+    { docId, slug },
   );
   if (existingOrg) {
     return { error: "An organization with this name/slug already exists." };
@@ -92,7 +92,6 @@ export async function createClientOrganization(
     _type: "organization",
     name,
     slug,
-    clerkOrgId: orgId,
     plan,
     subscriptionStatus: "active",
     validUntil: validUntil.toISOString(),

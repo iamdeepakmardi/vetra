@@ -2,7 +2,7 @@ import { defineField, defineType } from "sanity";
 
 /**
  * Agency / Client Organization document.
- * Document _id convention: `org.<orgId>` (e.g. `org.org_demo` or `org.org_2t...`).
+ * Document _id convention: `org.<orgId>` (e.g. `org.org_demo` or `org.org_deepak`).
  * The raw orgId string on every document remains the tenant-isolation key.
  */
 export const organization = defineType({
@@ -21,12 +21,6 @@ export const organization = defineType({
       title: "Workspace Slug",
       type: "string",
       description: "Identifier e.g. 'vertex-talent'",
-    }),
-    defineField({
-      name: "clerkOrgId",
-      title: "Legacy / System Org ID",
-      type: "string",
-      description: "Identifier matching document _id suffix (org.<id>)",
     }),
     defineField({
       name: "imageUrl",

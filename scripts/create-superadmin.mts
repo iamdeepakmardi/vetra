@@ -52,7 +52,6 @@ async function main() {
     _type: "organization",
     name: "Apex Search Partners",
     slug: "apex-search",
-    clerkOrgId: demoOrgId,
     plan: "pro",
     subscriptionStatus: "active",
     validUntil: validUntil.toISOString(),

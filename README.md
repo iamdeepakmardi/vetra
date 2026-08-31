@@ -1,16 +1,14 @@
-# Vetra — AI-Native Recruitment CRM with Sanity Context, Clerk & Next.js 16
+# Vetra — AI-Native Recruitment CRM with Sanity Context & Next.js 16
 
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org/)
 [![Sanity](https://img.shields.io/badge/Sanity-Context%20%2B%20Content%20Lake-f03e2f?logo=sanity)](https://sanity.io/get-started?coupon=sonny)
-[![Clerk](https://img.shields.io/badge/Clerk-Auth%20%2B%20Orgs%20%2B%20Billing-6c47ff?logo=clerk)](https://go.clerk.com/sonny)
 [![AI SDK v6](https://img.shields.io/badge/Vercel%20AI%20SDK-v6-black?logo=vercel)](https://sdk.vercel.ai/)
-[![Claude](https://img.shields.io/badge/Claude-Sonnet%205-d97757?logo=anthropic)](https://www.anthropic.com/)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind%20CSS-v4-38bdf8?logo=tailwindcss)](https://tailwindcss.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178c6?logo=typescript)](https://www.typescriptlang.org/)
 
-> **Disclaimer:** Vetra is a fictional educational project. The agencies, clients,
+> **Disclaimer:** Vetra is an educational SaaS CRM project. The agencies, clients,
 > candidates, CVs, interview debriefs and offer figures in the demo data are
-> synthetic. Sanity, Clerk, Anthropic, Vercel, Next.js, React, Tailwind CSS and
+> synthetic. Sanity, Google Gemini, Vercel, Next.js, React, Tailwind CSS and
 > other third-party names are trademarks of their respective owners and are used
 > only to identify the technologies demonstrated here.
 
@@ -23,7 +21,7 @@ Ask it _"Who gave strong system-design answers in interviews recently?"_ and it
 writes **one GROQ query** against your live Sanity dataset: a structural filter
 for "in the last 60 days", combined with **semantic ranking** over your actual
 interview debrief prose. Real people. Real feedback. Scoped, at the database
-level, to the [Clerk organization](https://go.clerk.com/sonny) you signed in as.
+level, to your authenticated agency workspace.
 
 ![Vetra landing page](docs/assets/landing.png)
 
@@ -43,26 +41,23 @@ level, to the [Clerk organization](https://go.clerk.com/sonny) you signed in as.
 > business rules.
 
 > **Under the hood**
-> Next.js 16.3.3 App Router + React 19.2 (React Compiler on) · Sanity v6
+> Next.js 16 App Router + React 19 (React Compiler on) · Sanity v6
 > (embedded Studio, Content Lake, dataset embeddings) · Sanity Context MCP ·
-> Clerk v7 (Core 3: `proxy.ts`, `<Show>`, org billing) · Vercel AI SDK v6 +
-> `@ai-sdk/mcp` · Claude Sonnet 5 · Tailwind CSS v4 · TypeScript strict · pnpm
+> Edge JWT Authentication (Jose + Bcrypt) · Vercel AI SDK +
+> `@ai-sdk/mcp` · Google Gemini · Tailwind CSS v4 · TypeScript strict · pnpm
 
 ---
 
 ## 👇🏼 DO THIS Before You Get Started
 
-1️⃣ Sign up to Clerk 👉 **[https://go.clerk.com/sonny](https://go.clerk.com/sonny)**
+1️⃣ Sign up to Sanity 👉 **[https://sanity.io/get-started?coupon=sonny](https://sanity.io/get-started?coupon=sonny)**
 
-2️⃣ Sign up to Sanity 👉 **[https://sanity.io/get-started?coupon=sonny](https://sanity.io/get-started?coupon=sonny)**
-
-3️⃣ Join my new AI Community for FREE! 👉 **[https://www.papareact.com/ztoh-form](https://www.papareact.com/ztoh-form)**
+2️⃣ Join my new AI Community for FREE! 👉 **[https://www.papareact.com/ztoh-form](https://www.papareact.com/ztoh-form)**
 
 | Service | What it does in this build | Sign up |
 | --- | --- | --- |
-| **Clerk** | Authentication, **organizations** (each agency is an org), B2B seat-based billing, and the org id that becomes the tenant key on every document | **[Create a free Clerk account →](https://go.clerk.com/sonny)** |
 | **Sanity** | The entire datastore — clients, roles, candidates, applications, interviews — plus the embedded Studio and the Sanity Context MCP endpoint the agent queries | **[Create a free Sanity account →](https://sanity.io/get-started?coupon=sonny)** |
-| **Anthropic** | Claude Sonnet 5 powers the Ask Vetra copilot | [Get an API key →](https://console.anthropic.com/) |
+| **Google Gemini** | Powers the Ask Vetra AI copilot and candidate sourcing | [Get an API key →](https://aistudio.google.com/) |
 
 > 💡 There is no separate database. Sanity **is** the database — and because it
 > is, the same content the Studio edits is the content the AI queries, with no
@@ -91,8 +86,8 @@ guards as the UI.
 
 **As an agency owner, you can:**
 
-- Invite your team into a Clerk **organization** with roles and seats
-- Upgrade to Pro/Scale in-app through Clerk's checkout drawer
+- Manage your agency team with role-based permissions (Admin, Member)
+- Upgrade plans and manage subscriptions with manual payment verification
 - Trust that another agency on the same deployment can never see your data —
   including through the AI
 
@@ -103,8 +98,7 @@ guards as the UI.
 - Agent **action tools** that reuse Server Actions, so the AI inherits
   `requireOrg` + `assertOwned` + plan caps for free
 - Hybrid retrieval: exact GROQ filters + `text::semanticSimilarity` in one query
-- Clerk v7 Core 3 on the Next.js 16 `proxy.ts` convention, feature-first billing
-  gates, and a seed script with data engineered to make every demo beat land
+- Edge JWT auth with `jose` + `bcryptjs`, subdomain routing, and an idempotent seed script
 
 **Popular use cases for this pattern:**
 
@@ -205,19 +199,16 @@ stretched across the pool because raw similarity scores cluster in a narrow band
 
 ### Multi-tenant B2B billing
 
-- 🏢 Every agency is a **Clerk organization**; there is no personal-account mode
-- 💳 Plans are read **live** from the Clerk Backend API — no hardcoded plan ids
+- 🏢 Every agency is an **Agency Workspace** (`org.<id>`); there is no personal-account mode
+- 💳 Plans and quotas are managed through Sanity and Super Admin console
 - 🔐 Feature-first gating with `has({ feature: "ai_agent" })`
-- 🚧 Free tier caps at 1 role and 25 candidates, enforced in the Server Actions
-  (so the agent hits the same wall the UI does)
+- 🚧 Tier caps are enforced in the Server Actions (so the agent hits the same wall the UI does)
 
 | Plan | Price | Unlocks |
 | --- | --- | --- |
-| `free_org` | $0 | 1 role, 25 candidates, full pipeline + debriefs |
+| `free` | $0 | 1 role, 25 candidates, full pipeline + debriefs |
 | `pro` | $39/mo ($32 annual) | `ai_agent`, `unlimited_jobs`, `unlimited_candidates` · 5 seats |
 | `scale` | $99/mo ($82 annual) | Same features · 20 seats |
-
-![Billing page with live Clerk plans](docs/assets/billing.png)
 
 ---
 
@@ -484,17 +475,17 @@ still failing.
 ```mermaid
 flowchart TB
     Browser["Browser — Next.js 16 UI"]
-    Clerk["Clerk — auth, orgs, billing"]
-    Route["/api/agent — AI SDK v6 + Claude Sonnet 5"]
+    Auth["Edge JWT Auth (Jose + Cookies)"]
+    Route["/api/agent — Vercel AI SDK + Google Gemini"]
     MCP["Sanity Context MCP<br/>(org-scoped groqFilter)"]
     Lake["Sanity Content Lake + embeddings"]
     Actions["Server Actions<br/>requireOrg + assertOwned"]
     Studio["Sanity Studio (/studio) — operator console"]
 
-    Browser -->|"ClerkProvider, OrganizationSwitcher"| Clerk
+    Browser -->|"Session Cookie"| Auth
     Browser -->|"useChat stream"| Route
     Browser -->|"UI buttons"| Actions
-    Route -->|"auth() → userId, orgId, has()"| Clerk
+    Route -->|"getSession() → userId, orgId, has()"| Auth
     Route -->|"groq_query, schema_explorer"| MCP
     Route -->|"8 action tools"| Actions
     Route -->|"save conversations"| Lake
@@ -538,10 +529,8 @@ flowchart LR
 - **Node.js 24+** — the seed script runs TypeScript directly via
   `--experimental-strip-types`
 - **pnpm** (`pnpm@11.22.0` is pinned via `packageManager`)
-- A **[Clerk account](https://go.clerk.com/sonny)** and a
-  **[Sanity account](https://sanity.io/get-started?coupon=sonny)**
-- An [Anthropic API key](https://console.anthropic.com/)
-- The Clerk CLI: `pnpm add -g clerk`, then `clerk auth login`
+- A **[Sanity account](https://sanity.io/get-started?coupon=sonny)**
+- A [Google Gemini API key](https://aistudio.google.com/)
 
 ### 1. Clone and install
 
@@ -612,43 +601,31 @@ Open `/studio` → **AI → Agent context** and publish one document:
 - **Instructions:** your domain vocabulary — see
   [`lib/agent-prompt.ts`](lib/agent-prompt.ts) for the language the app already uses
 
-### 8. Set up Clerk
+### 8. Set up Admin and Demo Users
+
+Run the admin seeding script to create the Super Admin and default agency workspace:
 
 ```bash
-clerk apps create "Vetra" --json      # note the application_id
-clerk link --app <application_id>
-clerk env pull                        # writes both keys into .env.local
-clerk enable orgs
-clerk enable billing --for orgs       # or Dashboard → Billing → Settings
-
-# Create the Free / Pro / Scale org plans + features from the checked-in config
-clerk config patch --file scripts/clerk-billing.json --dry-run
-clerk config patch --file scripts/clerk-billing.json
+npm run seed:admin
 ```
 
-One Dashboard-only step: **Billing → Plans**, switch **Pro** and **Scale** to
-*seat-based* (5 and 20 seats). Seat caps aren't settable via the config API.
+This creates:
+- **Super Admin**: `admin@agency.com` / `admin123456`
+- **Client Workspace**: `Apex Search Partners` (`org_demo`)
+- **Demo Recruiter**: `recruiter@apexsearch.com` / `client123456`
 
-### 9. Add your Anthropic key
-
-```bash
-ANTHROPIC_API_KEY=sk-ant-...
-```
-
-### 10. Run it, then seed your agency
+### 9. Run it, then seed your agency
 
 ```bash
 pnpm dev
 ```
 
-Sign up at [http://localhost:3000](http://localhost:3000), create your agency
-(an organization), then grab the **organization id** — Clerk Dashboard →
-Organizations, or `clerk api /organizations`:
+Sign in with your agency recruiter account at [http://localhost:3000/sign-in](http://localhost:3000/sign-in). You can also run the seed script for your workspace:
 
 ```bash
-pnpm seed org_XXXXXXXXXXXX          # 203 docs: 8 clients, 15 roles,
-                                    # 60 candidates, 80 applications, 40 interviews
-pnpm seed:reset org_XXXXXXXXXXXX    # removes ONLY seeded docs
+pnpm seed org_demo          # 203 docs: 8 clients, 15 roles,
+                            # 60 candidates, 80 applications, 40 interviews
+pnpm seed:reset org_demo    # removes ONLY seeded docs
 ```
 
 The seeder is **idempotent** — every document has a deterministic
@@ -657,23 +634,17 @@ duplicates, and the per-org namespace means seeding a second agency never steals
 the first one's records. All dates are relative to *now*, so "stuck in screening
 for 2+ weeks" demos work on any day.
 
-### 11. Upgrade to Pro to unlock the AI
-
-Ask Vetra is gated behind the `ai_agent` feature. Go to **Dashboard → Billing**
-and upgrade with Clerk's dev checkout (test card `4242 4242 4242 4242`).
-
 ### First-Time Setup Checklist
 
-- [ ] **[Clerk account](https://go.clerk.com/sonny)** and
-      **[Sanity account](https://sanity.io/get-started?coupon=sonny)** created
+- [ ] **[Sanity account](https://sanity.io/get-started?coupon=sonny)** created
 - [ ] Sanity project created; id + both tokens in `.env.local`; `sanity.cli.ts` updated
 - [ ] `npx sanity schema deploy` **and** `npx sanity deploy` done
 - [ ] Embeddings enabled and reporting `ready`
 - [ ] `SANITY_CONTEXT_MCP_BASE_URL` set (no slug on the end)
 - [ ] Sanity Context document published with slug `vetra`
-- [ ] Clerk keys pulled, orgs + billing enabled, plans patched, seats set
-- [ ] `ANTHROPIC_API_KEY` set
-- [ ] Agency created, `pnpm seed <orgId>` run, upgraded to Pro
+- [ ] `npm run seed:admin` run to create admin and demo client
+- [ ] `GEMINI_API_KEY` set
+- [ ] Agency created, `pnpm seed <orgId>` run
 - [ ] Ask Vetra answers with entity pills and shows its GROQ
 
 ---
@@ -725,7 +696,7 @@ Every one of these was hit for real while building this:
 | `/api/agent` returns 401 | Not signed in, or signed in without an active organization. Vetra has no personal-account mode; `requireOrg()` bounces you to `/onboarding`. |
 | Closing a role doesn't free a slot on the free plan | Intentional. `countJobs` counts open **and** closed roles. |
 | Kanban cards jump back after a drag | Something added a `revalidatePath` to `moveApplication`. It's omitted on purpose — the board owns its optimistic state. |
-| Seat caps aren't enforced | They're a Clerk Dashboard setting (Billing → Plans → seat-based), not something the config API can patch. |
+| Seat caps aren't enforced | They are configured per workspace in the Super Admin dashboard (quatas.maxSeats). |
 | `pnpm seed` can't find env vars | The seed script parses `.env.local` itself (it can't import `lib/*`, which is `server-only`). Make sure the file exists and has `SANITY_API_WRITE_TOKEN`. |
 
 ---

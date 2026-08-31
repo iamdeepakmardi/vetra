@@ -7,7 +7,7 @@ export const interview = defineType({
   fields: [
     defineField({
       name: "orgId",
-      title: "Agency (Clerk org id)",
+      title: "Agency Workspace ID",
       type: "string",
       validation: (rule) => rule.required(),
     }),
@@ -17,7 +17,7 @@ export const interview = defineType({
       type: "reference",
       to: [{ type: "organization" }],
       weak: true,
-      description: "Synced from Clerk — orgId string remains the tenant key",
+      description: "orgId string remains the tenant key",
     }),
     defineField({
       name: "application",

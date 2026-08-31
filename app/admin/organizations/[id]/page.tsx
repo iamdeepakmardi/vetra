@@ -15,21 +15,16 @@ import { Label } from "@/components/ui/label";
 import {
   Building2,
   Users,
-  Shield,
-  Sliders,
   LogIn,
   KeyRound,
-  CheckCircle2,
   HardDrive,
   Sparkles,
-  AlertTriangle,
 } from "lucide-react";
 
 type OrgDetail = {
   _id: string;
   name: string;
   slug?: string;
-  clerkOrgId?: string;
   plan?: string;
   subscriptionStatus?: "active" | "expired" | "suspended" | "trial";
   validUntil?: string | null;
@@ -68,11 +63,10 @@ export default async function AdminOrgDetailPage({
 
   const [org, users] = await Promise.all([
     readClient.fetch<OrgDetail | null>(
-      `*[_type == "organization" && (clerkOrgId == $orgId || _id == $docId)][0]{
+      `*[_type == "organization" && (_id == $docId || slug == $orgId)][0]{
         _id,
         name,
         slug,
-        clerkOrgId,
         plan,
         subscriptionStatus,
         validUntil,
@@ -170,7 +164,8 @@ export default async function AdminOrgDetailPage({
         {/* Core Workspace Settings */}
         <div className="bg-card border rounded-xl p-5 space-y-4">
           <h2 className="text-sm font-semibold flex items-center gap-2 border-b pb-3">
-            <Building2 className="size-4 text-[#9F8BEF]" /> Core Subscription & Status
+            <Building2 className="size-4 text-[#9F8BEF]" /> Core Subscription &
+            Status
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -212,7 +207,9 @@ export default async function AdminOrgDetailPage({
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium">Valid Until (Expiry Date)</Label>
+              <Label className="text-xs font-medium">
+                Valid Until (Expiry Date)
+              </Label>
               <Input
                 type="date"
                 name="validUntil"
@@ -227,7 +224,8 @@ export default async function AdminOrgDetailPage({
         <div className="bg-card border rounded-xl p-5 space-y-4">
           <div className="flex items-center justify-between border-b pb-3">
             <h2 className="text-sm font-semibold flex items-center gap-2">
-              <Sparkles className="size-4 text-[#EE5A0E]" /> Feature Entitlements
+              <Sparkles className="size-4 text-[#EE5A0E]" /> Feature
+              Entitlements
             </h2>
             <span className="text-[11px] text-muted-foreground">
               Controlled by `has({`{ feature }`})` across client app
@@ -243,9 +241,12 @@ export default async function AdminOrgDetailPage({
                 className="mt-0.5 rounded border-input"
               />
               <div>
-                <p className="text-xs font-semibold">AI Talent Agent (Vetra MCP)</p>
+                <p className="text-xs font-semibold">
+                  AI Talent Agent (Vetra MCP)
+                </p>
                 <p className="text-[11px] text-muted-foreground">
-                  Enables Ask Vetra floating dock and semantic sourcing assistant.
+                  Enables Ask Vetra floating dock and semantic sourcing
+                  assistant.
                 </p>
               </div>
             </label>
@@ -269,11 +270,15 @@ export default async function AdminOrgDetailPage({
               <input
                 type="checkbox"
                 name="unlimited_candidates"
-                defaultChecked={org.featureFlags?.unlimited_candidates !== false}
+                defaultChecked={
+                  org.featureFlags?.unlimited_candidates !== false
+                }
                 className="mt-0.5 rounded border-input"
               />
               <div>
-                <p className="text-xs font-semibold">Unlimited Talent Candidates</p>
+                <p className="text-xs font-semibold">
+                  Unlimited Talent Candidates
+                </p>
                 <p className="text-[11px] text-muted-foreground">
                   If disabled, restricts talent candidate pool to 25 CVs.
                 </p>
@@ -285,30 +290,39 @@ export default async function AdminOrgDetailPage({
         {/* Quotas & Storage Limits */}
         <div className="bg-card border rounded-xl p-5 space-y-4">
           <h2 className="text-sm font-semibold flex items-center gap-2 border-b pb-3">
-            <HardDrive className="size-4 text-sky-500" /> Quotas & Storage Limits
+            <HardDrive className="size-4 text-sky-500" /> Quotas & Storage
+            Limits
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium">Recruiter Seat Limit</Label>
+              <Label className="text-xs font-medium">
+                Recruiter Seat Limit
+              </Label>
               <Input
                 type="number"
                 name="maxSeats"
                 defaultValue={org.quotas?.maxSeats ?? 5}
                 className="text-xs h-8 font-mono"
               />
-              <p className="text-[11px] text-muted-foreground">Maximum teammates allowed</p>
+              <p className="text-[11px] text-muted-foreground">
+                Maximum teammates allowed
+              </p>
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium">Dedicated Storage (MB)</Label>
+              <Label className="text-xs font-medium">
+                Dedicated Storage (MB)
+              </Label>
               <Input
                 type="number"
                 name="maxStorageMb"
                 defaultValue={org.quotas?.maxStorageMb ?? 2000}
                 className="text-xs h-8 font-mono"
               />
-              <p className="text-[11px] text-muted-foreground">CVs & attachment limit</p>
+              <p className="text-[11px] text-muted-foreground">
+                CVs & attachment limit
+              </p>
             </div>
           </div>
         </div>
@@ -340,15 +354,21 @@ export default async function AdminOrgDetailPage({
       {/* Recruiter Accounts in this Workspace */}
       <div className="bg-card border rounded-xl p-5 space-y-4">
         <h2 className="text-sm font-semibold flex items-center gap-2 border-b pb-3">
-          <Users className="size-4 text-[#9F8BEF]" /> Client Recruiter Accounts ({users.length})
+          <Users className="size-4 text-[#9F8BEF]" /> Client Recruiter Accounts
+          ({users.length})
         </h2>
 
         <div className="divide-y">
           {users.map((u) => (
-            <div key={u._id} className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div
+              key={u._id}
+              className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+            >
               <div>
                 <p className="text-xs font-semibold">{u.name}</p>
-                <p className="text-[11px] font-mono text-muted-foreground">{u.email}</p>
+                <p className="text-[11px] font-mono text-muted-foreground">
+                  {u.email}
+                </p>
               </div>
 
               <div className="flex items-center gap-3">

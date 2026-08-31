@@ -10,20 +10,17 @@ import {
   Building2,
   Users,
   Briefcase,
-  Calendar,
   Sparkles,
   LogIn,
   Sliders,
   AlertCircle,
   CheckCircle2,
-  Clock,
 } from "lucide-react";
 
 type OrgRow = {
   _id: string;
   name: string;
   slug?: string;
-  clerkOrgId?: string;
   plan?: string;
   subscriptionStatus?: "active" | "expired" | "suspended" | "trial";
   validUntil?: string | null;
@@ -52,16 +49,15 @@ export default async function AdminOrganizationsPage() {
       _id,
       name,
       slug,
-      clerkOrgId,
       plan,
       subscriptionStatus,
       validUntil,
       featureFlags,
       quotas,
       createdAt,
-      "userCount": count(*[_type == "user" && orgId == ^.clerkOrgId]),
-      "jobCount": count(*[_type == "job" && orgId == ^.clerkOrgId]),
-      "candidateCount": count(*[_type == "candidate" && orgId == ^.clerkOrgId])
+      "userCount": count(*[_type == "user" && (orgId == string::split(^._id, ".")[1] || orgId == ^.slug)]),
+      "jobCount": count(*[_type == "job" && (orgId == string::split(^._id, ".")[1] || orgId == ^.slug)]),
+      "candidateCount": count(*[_type == "candidate" && (orgId == string::split(^._id, ".")[1] || orgId == ^.slug)])
     }`,
   );
 
@@ -72,7 +68,10 @@ export default async function AdminOrganizationsPage() {
   ).length;
 
   const totalJobs = orgs.reduce((acc, o) => acc + (o.jobCount || 0), 0);
-  const totalCandidates = orgs.reduce((acc, o) => acc + (o.candidateCount || 0), 0);
+  const totalCandidates = orgs.reduce(
+    (acc, o) => acc + (o.candidateCount || 0),
+    0,
+  );
 
   return (
     <div className="space-y-6">
@@ -100,7 +99,9 @@ export default async function AdminOrganizationsPage() {
             <Briefcase className="size-3.5 text-sky-500" /> Managed Roles
           </p>
           <p className="text-2xl font-bold mt-1 font-mono">{totalJobs}</p>
-          <span className="text-[11px] text-muted-foreground">across all clients</span>
+          <span className="text-[11px] text-muted-foreground">
+            across all clients
+          </span>
         </div>
 
         <div className="rounded-xl border bg-card p-4">
@@ -108,7 +109,9 @@ export default async function AdminOrganizationsPage() {
             <Users className="size-3.5 text-violet-500" /> Talent Pool
           </p>
           <p className="text-2xl font-bold mt-1 font-mono">{totalCandidates}</p>
-          <span className="text-[11px] text-muted-foreground">candidates tracked</span>
+          <span className="text-[11px] text-muted-foreground">
+            candidates tracked
+          </span>
         </div>
 
         <div className="rounded-xl border bg-card p-4">
@@ -118,7 +121,9 @@ export default async function AdminOrganizationsPage() {
           <p className="text-2xl font-bold mt-1 font-mono">
             {orgs.filter((o) => o.featureFlags?.ai_agent !== false).length}
           </p>
-          <span className="text-[11px] text-muted-foreground">clients enabled</span>
+          <span className="text-[11px] text-muted-foreground">
+            clients enabled
+          </span>
         </div>
       </div>
 
@@ -126,7 +131,8 @@ export default async function AdminOrganizationsPage() {
       <div className="rounded-xl border bg-card overflow-hidden shadow-xs">
         <div className="px-5 py-3 border-b flex items-center justify-between">
           <h2 className="text-sm font-semibold flex items-center gap-2">
-            <Building2 className="size-4 text-muted-foreground" /> All Client Workspaces
+            <Building2 className="size-4 text-muted-foreground" /> All Client
+            Workspaces
           </h2>
           <span className="text-xs font-mono text-muted-foreground">
             {orgs.length} registered
@@ -135,7 +141,8 @@ export default async function AdminOrganizationsPage() {
 
         {orgs.length === 0 ? (
           <div className="text-center py-16 text-muted-foreground text-sm">
-            No agency workspaces found. Click &quot;Provision Workspace&quot; to create your first client.
+            No agency workspaces found. Click &quot;Provision Workspace&quot; to
+            create your first client.
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -152,13 +159,17 @@ export default async function AdminOrganizationsPage() {
               </thead>
               <tbody className="divide-y text-foreground/90">
                 {orgs.map((org) => {
-                  const orgId = org.clerkOrgId || org._id.replace("org.", "");
+                  const orgId = org.slug || org._id.replace("org.", "");
                   const isExpired =
                     org.subscriptionStatus === "expired" ||
-                    (org.validUntil && new Date(org.validUntil).getTime() < Date.now());
+                    (org.validUntil &&
+                      new Date(org.validUntil).getTime() < Date.now());
 
                   return (
-                    <tr key={org._id} className="hover:bg-muted/30 transition-colors">
+                    <tr
+                      key={org._id}
+                      className="hover:bg-muted/30 transition-colors"
+                    >
                       {/* Workspace Name & Info */}
                       <td className="py-3.5 px-4">
                         <div className="font-semibold text-foreground text-sm">
@@ -174,16 +185,21 @@ export default async function AdminOrganizationsPage() {
                       {/* Plan & Status */}
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-1.5">
-                          <Badge variant="outline" className="uppercase font-mono text-[10px] px-1.5 py-0">
+                          <Badge
+                            variant="outline"
+                            className="uppercase font-mono text-[10px] px-1.5 py-0"
+                          >
                             {org.plan || "pro"}
                           </Badge>
                           {isExpired ? (
                             <Badge className="bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/20 text-[10px] px-1.5 py-0">
-                              <AlertCircle className="size-2.5 mr-0.5" /> Expired
+                              <AlertCircle className="size-2.5 mr-0.5" />{" "}
+                              Expired
                             </Badge>
                           ) : (
                             <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 text-[10px] px-1.5 py-0">
-                              <CheckCircle2 className="size-2.5 mr-0.5" /> Active
+                              <CheckCircle2 className="size-2.5 mr-0.5" />{" "}
+                              Active
                             </Badge>
                           )}
                         </div>
@@ -192,15 +208,24 @@ export default async function AdminOrganizationsPage() {
                       {/* Validity */}
                       <td className="py-3.5 px-4 font-mono text-[11.5px] text-muted-foreground">
                         {org.validUntil ? (
-                          <span className={isExpired ? "text-rose-500 font-semibold" : ""}>
-                            {new Date(org.validUntil).toLocaleDateString("en-IN", {
-                              day: "numeric",
-                              month: "short",
-                              year: "numeric",
-                            })}
+                          <span
+                            className={
+                              isExpired ? "text-rose-500 font-semibold" : ""
+                            }
+                          >
+                            {new Date(org.validUntil).toLocaleDateString(
+                              "en-IN",
+                              {
+                                day: "numeric",
+                                month: "short",
+                                year: "numeric",
+                              },
+                            )}
                           </span>
                         ) : (
-                          <span className="text-muted-foreground">Lifetime / Active</span>
+                          <span className="text-muted-foreground">
+                            Lifetime / Active
+                          </span>
                         )}
                       </td>
 
@@ -208,11 +233,17 @@ export default async function AdminOrganizationsPage() {
                       <td className="py-3.5 px-4">
                         <div className="flex flex-wrap gap-1">
                           {org.featureFlags?.ai_agent !== false ? (
-                            <Badge variant="outline" className="border-[#9F8BEF]/30 bg-[#9F8BEF]/10 text-[#9F8BEF] text-[9.5px]">
+                            <Badge
+                              variant="outline"
+                              className="border-[#9F8BEF]/30 bg-[#9F8BEF]/10 text-[#9F8BEF] text-[9.5px]"
+                            >
                               AI Agent
                             </Badge>
                           ) : (
-                            <Badge variant="outline" className="opacity-40 text-[9.5px]">
+                            <Badge
+                              variant="outline"
+                              className="opacity-40 text-[9.5px]"
+                            >
                               No AI
                             </Badge>
                           )}

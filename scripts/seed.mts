@@ -78,16 +78,14 @@ const args = process.argv.slice(2);
 const orgId = args.find((a) => !a.startsWith("--"));
 const wantsReset = args.includes("--reset");
 
-if (!orgId || !/^org_[A-Za-z0-9]+$/.test(orgId)) {
+if (!orgId || !/^[A-Za-z0-9_-]+$/.test(orgId)) {
   console.error(
     [
       "Usage:",
       "  npm run seed -- <orgId>          seed demo data (idempotent, safe to re-run)",
       "  npm run seed:reset -- <orgId>    delete ONLY the seeded documents",
       "",
-      "orgId is your Clerk organization id (starts with org_).",
-      "Find it in the Clerk Dashboard under Organizations -> your org -> Organization ID,",
-      "or with the Clerk CLI: clerk api /organizations",
+      "orgId is your agency workspace id (e.g. org_demo or org_deepak).",
     ].join("\n"),
   );
   process.exit(1);
@@ -1703,14 +1701,12 @@ async function main() {
     return;
   }
 
-  // Ensure the organization document exists (the Clerk webhook fills in the
-  // real name; createIfNotExists never clobbers a synced doc). Every seeded
+  // Ensure the organization document exists. Every seeded
   // document also carries a weak reference to it for Studio browsing.
   await client.createIfNotExists({
     _id: `org.${orgId}`,
     _type: "organization",
     name: orgId,
-    clerkOrgId: orgId,
     createdAt: new Date().toISOString(),
   });
 

@@ -2,7 +2,6 @@ import { readClient } from "@/lib/sanity/client";
 import { getAdminSession } from "@/lib/auth/session";
 import {
   approvePayment,
-  rejectPayment,
   recordManualPayment,
 } from "@/lib/actions/admin-payments";
 import { PageHeader } from "@/components/shell/panels";
@@ -11,14 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  CheckCircle2,
-  XCircle,
-  Clock,
-  CreditCard,
-  Building2,
-  Plus,
-} from "lucide-react";
+import { CheckCircle2, Clock, CreditCard, Plus } from "lucide-react";
 
 type PaymentRecordRow = {
   _id: string;
@@ -39,7 +31,6 @@ type PaymentRecordRow = {
 type OrgOption = {
   _id: string;
   name: string;
-  clerkOrgId?: string;
   slug?: string;
 };
 
@@ -61,14 +52,13 @@ export default async function AdminPaymentsPage() {
         notes,
         submittedAt,
         verifiedAt,
-        "orgName": *[_type == "organization" && (_id == "org." + ^.orgId || clerkOrgId == ^.orgId || slug == ^.orgId)][0].name
+        "orgName": *[_type == "organization" && (_id == "org." + ^.orgId || slug == ^.orgId)][0].name
       }`,
     ),
     readClient.fetch<OrgOption[]>(
       `*[_type == "organization"] | order(name asc){
         _id,
         name,
-        clerkOrgId,
         slug
       }`,
     ),
@@ -76,7 +66,10 @@ export default async function AdminPaymentsPage() {
 
   const pendingPayments = payments.filter((p) => p.status === "pending");
   const approvedPayments = payments.filter((p) => p.status === "approved");
-  const totalRevenue = approvedPayments.reduce((acc, p) => acc + (p.amount || 0), 0);
+  const totalRevenue = approvedPayments.reduce(
+    (acc, p) => acc + (p.amount || 0),
+    0,
+  );
 
   async function handleApprove(id: string) {
     "use server";
@@ -107,7 +100,8 @@ export default async function AdminPaymentsPage() {
 
         <div className="rounded-xl border bg-card p-4">
           <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-            <CheckCircle2 className="size-3.5 text-emerald-500" /> Approved Subscriptions
+            <CheckCircle2 className="size-3.5 text-emerald-500" /> Approved
+            Subscriptions
           </p>
           <p className="text-2xl font-bold mt-1 font-mono">
             {approvedPayments.length}
@@ -119,7 +113,8 @@ export default async function AdminPaymentsPage() {
 
         <div className="rounded-xl border bg-card p-4">
           <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-            <CreditCard className="size-3.5 text-[#9F8BEF]" /> Direct Bank Inflow
+            <CreditCard className="size-3.5 text-[#9F8BEF]" /> Direct Bank
+            Inflow
           </p>
           <p className="text-2xl font-bold mt-1 font-mono">
             ₹{totalRevenue.toLocaleString("en-IN")}
@@ -159,20 +154,29 @@ export default async function AdminPaymentsPage() {
               </thead>
               <tbody className="divide-y text-foreground/90">
                 {pendingPayments.map((p) => (
-                  <tr key={p._id} className="hover:bg-muted/30 transition-colors">
+                  <tr
+                    key={p._id}
+                    className="hover:bg-muted/30 transition-colors"
+                  >
                     <td className="py-3.5 px-4 font-semibold text-foreground">
                       {p.orgName || p.orgId}
                     </td>
-                    <td className="py-3.5 px-4 text-muted-foreground">{p.submittedBy || "Client"}</td>
+                    <td className="py-3.5 px-4 text-muted-foreground">
+                      {p.submittedBy || "Client"}
+                    </td>
                     <td className="py-3.5 px-4 font-mono font-bold text-[#9F8BEF] text-xs">
                       {p.utrNumber || "N/A"}
                     </td>
                     <td className="py-3.5 px-4 font-mono font-semibold text-foreground">
                       ₹{p.amount?.toLocaleString("en-IN")}
                     </td>
-                    <td className="py-3.5 px-4">{p.billingMonths || 1} Month(s)</td>
+                    <td className="py-3.5 px-4">
+                      {p.billingMonths || 1} Month(s)
+                    </td>
                     <td className="py-3.5 px-4 text-muted-foreground">
-                      {p.submittedAt ? new Date(p.submittedAt).toLocaleString() : "Just now"}
+                      {p.submittedAt
+                        ? new Date(p.submittedAt).toLocaleString()
+                        : "Just now"}
                     </td>
                     <td className="py-3.5 px-4 text-right">
                       <div className="flex items-center justify-end gap-1.5">
@@ -182,7 +186,8 @@ export default async function AdminPaymentsPage() {
                             size="sm"
                             className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium h-7 text-xs gap-1"
                           >
-                            <CheckCircle2 className="size-3" /> Approve (+{p.billingMonths || 1}m)
+                            <CheckCircle2 className="size-3" /> Approve (+
+                            {p.billingMonths || 1}m)
                           </Button>
                         </form>
                         <RejectPaymentDialog
@@ -204,7 +209,8 @@ export default async function AdminPaymentsPage() {
       {/* Record Manual Offline Payment */}
       <div className="rounded-xl border bg-card p-5">
         <h2 className="text-sm font-semibold flex items-center gap-2 border-b pb-3 mb-4">
-          <Plus className="size-4 text-[#9F8BEF]" /> Record Manual / Cash / Bank Wire Payment
+          <Plus className="size-4 text-[#9F8BEF]" /> Record Manual / Cash / Bank
+          Wire Payment
         </h2>
 
         <form
@@ -223,7 +229,7 @@ export default async function AdminPaymentsPage() {
             >
               <option value="">Select client...</option>
               {orgs.map((o) => {
-                const val = o.clerkOrgId || o._id.replace("org.", "");
+                const val = o.slug || o._id.replace("org.", "");
                 return (
                   <option key={o._id} value={val}>
                     {o.name} ({val})
@@ -292,7 +298,8 @@ export default async function AdminPaymentsPage() {
       <div className="rounded-xl border bg-card overflow-hidden shadow-xs">
         <div className="px-5 py-3 border-b flex items-center justify-between">
           <h2 className="text-sm font-semibold flex items-center gap-2">
-            <CreditCard className="size-4 text-muted-foreground" /> Payment History Ledger
+            <CreditCard className="size-4 text-muted-foreground" /> Payment
+            History Ledger
           </h2>
           <span className="text-xs font-mono text-muted-foreground">
             {payments.length} entries
@@ -342,7 +349,9 @@ export default async function AdminPaymentsPage() {
                     )}
                   </td>
                   <td className="py-3 px-4 text-muted-foreground">
-                    {p.submittedAt ? new Date(p.submittedAt).toLocaleDateString() : "N/A"}
+                    {p.submittedAt
+                      ? new Date(p.submittedAt).toLocaleDateString()
+                      : "N/A"}
                   </td>
                 </tr>
               ))}
